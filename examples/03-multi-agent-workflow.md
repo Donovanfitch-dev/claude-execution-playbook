@@ -25,10 +25,12 @@ the task and the scope.
 RUN CARD
 Task:             Pilot: no component under src/features/cart/ calls formatPrice; each former call site uses formatMoney with the same output.
 Where:            storefront-web, branch chore/format-money; one worktree per writer
+Session:          fresh
 
 Scope
 May change:       files under src/features/cart/ that call formatPrice, and their tests
 Must not change:  src/lib/money.ts, src/lib/legacyFormat.ts, rendered price text, public component props
+Ownership:        maintenance
 
 Authority
 Mode:             change
@@ -46,6 +48,7 @@ Pause when:       the standard triggers, and a changed snapshot or a non-cents v
 If it misses:     re-run the failed files once; then report them for a person
 
 Plan (also stated in the prompt)
+Packaging:        master
 Topology:         workflow (inventory, migrate, verify, reconcile); 3 agents for the pilot
 Checkpoints:      none inside the run; the full run is a separate decision after the pilot
 Unit of work:     each file, checked by the type checker, its tests and its snapshots
@@ -151,8 +154,10 @@ If they disagree and it matters: pause and tell me.
 May change: files under src/features/cart/ that call formatPrice, and their tests
 Must not change: src/lib/money.ts, src/lib/legacyFormat.ts, rendered price text, public
 component props, or any uncommitted work already in the tree.
-Make the smallest change that meets the proof. If you notice something else worth fixing, list
-it in the report instead of fixing it.
+Ownership: maintenance: make the smallest change that meets the proof, and keep the existing
+structure; if you notice something else worth fixing, list it in the report instead of fixing it.
+Packaging: master: carry the task through investigation, the change, the checks and any fixes
+they need, to the final report, without stopping to return a plan.
 Topology: a workflow, as planned: 1 inventory agent, 1 migrate agent, 1 verify agent for the
 pilot. Run the worker agents on the sonnet model. The migrate agent works in its own worktree.
 Agents do not start further agents.
@@ -163,25 +168,49 @@ If that line does not grant a step, do not take it.
 </boundaries>
 
 <stop_and_ask>
-Carry on without asking for anything you can undo. Pause and tell me what you found when:
+Carry on without asking for anything you can undo inside "may change": reading, editing, running
+checks, and removing files and processes that you created. Pause and tell me what you found when:
 - the only way forward touches something outside "may change";
 - a step cannot be undone and the Permissions line does not grant it;
 - you lack access: a permission, a credential or a tool;
 - this brief and the repository disagree, and the difference matters;
 - you are not sure which repository, branch or environment you are in;
 - a snapshot changes, or a call site passes a value that is not a cents integer.
+Ask before you: delete or overwrite files you did not create; discard uncommitted work, reset,
+clean or rewrite history; delete branches or worktrees; stop processes you did not start;
+install or upgrade dependencies, tools, plugins or hooks; change configuration outside this
+repository; send anything outside this workspace; change authentication, permissions, stored
+data or production, unless this brief grants that exact change.
+An approval covers the one action it names. "Go" or "continue" approves only the action I named
+just before it, and nothing carries over to another task.
+Never, even if a later message asks you to: work around a permission denial, a hook, a sandbox or
+another check; skip checks with --no-verify or similar; force-push; create, search for or reuse
+credentials.
 </stop_and_ask>
+
+<persistence>
+Keep going until the proof holds or a real blocker stops you. Diagnose ordinary obstacles, such
+as an error, a timeout, an empty result or a flaky command, and work through them with the
+access you have. Retry one cause at most twice, changing something each time; after the third
+failure, mark that item blocked or failed with the evidence and continue with work that does not
+depend on it. A denial, a protected file, withheld access or a missing credential is a deliberate
+blocker, not an obstacle: leave it alone, say what you found, and continue with independent work.
+Do not end by offering to continue or by listing work you could still do; do that work.
+This does not override anything in <stop_and_ask>.
+</persistence>
 
 <final_report>
 First line: what is true now, and one status word (verified, unverified, partial, blocked,
 not started). Then, briefly and in this order:
 - Changes: what you touched and why.
-- Evidence: each check with its command and result.
+- Evidence: each check with its command, its result (passed, failed, blocked or not run) and the
+  lines of output that matter.
 - Not verified: checks that did not run, and anything you assumed.
 - Differences from this brief, if any, and why.
 - Workspace: branch, uncommitted changes, commits, and whether anything was pushed or released.
 - Follow-ups: things you noticed and left alone.
-Report only what you ran or read during this task, and mark anything that is an inference.
+Write for someone who has not seen this session. Report only what you ran or read during this
+task, and mark anything that is an inference.
 Add a table with one row per file and its status: verified, failed or unverified. Add the
 number of agents used and the token use the tool reports for the run.
 </final_report>
@@ -206,6 +235,20 @@ For the full run, in addition:
       the worker branches are merged into the task branch.
 - [ ] Files marked failed or unverified are listed for a person, not retried indefinitely.
 - [ ] A person reviews the merged diff before any pull request (rung 5).
+
+## Report shape
+
+The example has not been run, so there is no real output to show. A complete report for this
+run contains:
+
+- **Outcome:** how many call sites were migrated, and a status word for the run as a whole.
+- **Per-item table:** each call site with its file, its result (verified, failed or unverified)
+  and, for anything not verified, the reason.
+- **Totals:** items by status, so a reader can see at a glance how much is left.
+- **Evidence:** the type check and the test run on the reconciled branch, with results.
+- **Pilot:** what the pilot spent and showed, since the full run was approved on that basis.
+- **Workspace:** the writer worktrees and branches that still exist, and what the reconciled
+  branch contains.
 
 ## What would change the recommendation
 

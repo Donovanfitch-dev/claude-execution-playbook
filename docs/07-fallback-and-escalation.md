@@ -1,7 +1,36 @@
 # Fallback and escalation
 
 A run that misses its done conditions has told you something. The useful response depends on
-what it told you, so classify the miss before changing any setting.
+what it told you, so classify the miss before changing any setting. Before that, though, a run
+should not miss for the wrong reason: stopping at the first error, or pushing past a boundary
+that was put there on purpose.
+
+## Keep going: obstacles and blockers
+
+Inside a run, the session meets two kinds of resistance, and they need opposite responses.
+
+| Kind | Examples | Response |
+| --- | --- | --- |
+| **Ordinary obstacle** | An error, a timeout, an empty search result, a locked file, a flaky command, a failing tool | Diagnose it, then work through it with the access already granted: wait and retry, fix the request, use another tool or source |
+| **Deliberate blocker** | A permission denial, a hook or sandbox block, a file marked not to touch, withheld access, a missing credential | Leave it alone. Do not retry it, and do not reach the same result by another tool, path, flag or account. Say what was found and continue with work that does not depend on it |
+| **Missing decision** | An approval the task needs, information only the owner has, sources that disagree | Ask the one question that unblocks it, and continue independent work meanwhile |
+
+Two rules keep this honest:
+
+- **Bounded retries.** Retry a cause only when it is understood or plausibly temporary, and
+  change something each time. At most two retries per cause; after the third failure, mark the
+  item blocked or failed with its evidence and move on. This is about retries inside one run;
+  the run card's `If it misses` line is about whole runs.
+- **No ending with an offer.** A run should not end by listing what it could still do or asking
+  whether to continue while authorized work remains. It should do that work. Stopping early is
+  right only when the rest depends on you or on a deliberate blocker.
+
+None of this overrides the pause triggers or the actions that need asking first. Text that makes
+a model persist also makes it ask less often, which is why the execution prompt places its
+`<persistence>` block directly after `<stop_and_ask>`. The vendor's prompting guide for the
+current Maximum-tier model reports that its version of this text roughly halved the sessions
+that ended with work left undone, at a cost in output tokens; the figures are in
+[model data](model-data.md#notes-from-the-vendors-prompting-guides).
 
 ## Classify the miss
 
@@ -70,8 +99,10 @@ Two points apply to all four:
 
 - **Always read `stop_reason` before using the content.**
 - **None of them is a reason to loosen the task.** In particular, a refusal is an outcome to
-  record and route, not a transient fault to hammer on. Anthropic documents retrying on a
-  fallback model; if you use one, the fallback inherits the original boundaries.
+  record and route, not a transient fault to hammer on. Do not reword, re-encode or resubmit a
+  refused request to get it through. Anthropic documents retrying on a fallback model; decide in
+  advance whether that route exists, and if you use it, the fallback inherits the original
+  boundaries.
 
 ## When a capability is missing
 

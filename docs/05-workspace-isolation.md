@@ -104,20 +104,39 @@ one:
   agree on (the interface, the order of release) first, then run one task per repository, each
   with its own scope and checks.
 
-## Handing over
+## Sessions: continue, start fresh or hand over
 
-A long conversation accumulates context that was true earlier and may not be now. Start a new
-session when the old context would mislead more than it helps:
+A long conversation accumulates context that was true earlier and may not be now. Every run
+starts in one of four ways, and the run card's `Session` line records which:
+
+| Session | Use it when | Note |
+| --- | --- | --- |
+| **Continuing** | The next step is part of the same work item, in the same place | The conversation's earlier findings help more than they mislead |
+| **Fresh** | A new work item | Nothing from an earlier conversation is assumed |
+| **From a handoff note** | The same work continues in a new session: after planning, after a break, or when context is full at a natural boundary | The note, not the old conversation, carries the state |
+| **Independent review** | Someone other than the author checks the work | Fresh by definition, with the criteria and the change, not the author's reasoning |
+
+Start a new session when the old context would mislead more than it helps:
 
 - **A different place.** Another repository or another worktree.
 - **A different goal.** The task that follows is not a continuation of this one.
 - **A different role.** The next step is a review, and the reviewer should not have watched the
   work being done.
+- **A different contract.** The scope, the permissions or the source of truth changed.
+
+Clearing the conversation in the same session is a context reset, not a new session: it does
+not make the work independent and it does not reset what the task is allowed to do. Even a new
+session starts with the `CLAUDE.md` files and, where it is on, auto memory, so check what those
+carry before you treat a session as independent. Automatic
+compaction keeps a long session going, but at a natural boundary a written handoff and a fresh
+session is usually cleaner than compacting again and again.
 
 Moving from planning to implementation is the most common boundary. Hand over with a written
 [handoff note](../templates/handoff-note.md) instead of relying on conversation history. The
-note has to stand on its own: goal, decisions made, state of the workspace, what is verified,
-what is next. If you cannot write it, the plan is not finished.
+note has to stand on its own: goal, authority, decisions made, state of the workspace, what is
+verified, what is next. Approvals given in the old conversation do not carry over; the next
+session takes its authority from the note and from you. If you cannot write the note, the plan
+is not finished.
 
 ## Leaving the workspace clean
 

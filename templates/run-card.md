@@ -11,10 +11,12 @@ settings are applied in the tool by whoever starts the session.
 RUN CARD
 Task:             {{one sentence describing the finished result}}
 Where:            {{repository}}, {{branch or worktree}}
+Session:          fresh | continuing | from a handoff note | independent review
 
 Scope
 May change:       {{paths, components or systems}}
 Must not change:  {{interfaces, files, behaviours, existing uncommitted work}}
+Ownership:        maintenance | architecture inside {{paths}}; fixed: {{contracts that must not change}}
 
 Authority
 Mode:             investigate | propose | change | review
@@ -29,6 +31,7 @@ Pause when:       the standard triggers | the standard triggers, and {{task-spec
 If it misses:     {{what to try next, and how many attempts before stopping}}
 
 Plan (also stated in the prompt)
+Packaging:        master | master, with a surgical gate before {{the exact action}}
 Topology:         single session | subagents ({{count}}: {{purpose of each}}) | workflow ({{stages}})
 Checkpoints:      none | {{where the run pauses, and what evidence it shows}}
 Unit of work:     the whole task | each {{item}}, checked by {{check}}
@@ -45,11 +48,14 @@ Availability:     {{how and when you confirmed these in your environment | assum
 | Field | Guidance |
 | --- | --- |
 | Task | A result, not an activity. If you need "and", you may have two work items. |
+| Session | Whether this run continues an existing conversation or starts clean. A review is always a fresh session. See [sessions](../docs/05-workspace-isolation.md#sessions-continue-start-fresh-or-hand-over). |
+| Ownership | Maintenance is the default: smallest change, existing structure kept. Architecture needs named paths and the contracts that stay fixed. See [ownership](../docs/04-authority-and-safety.md#ownership-maintenance-or-architecture). |
 | Mode | Sets the ceiling for the run. See [authority and safety](../docs/04-authority-and-safety.md#task-mode). |
 | Permissions | Name the target next to each "yes": which branch, which remote, which repository. "Release" covers merge, tag, publish and deploy. |
 | Done when | Include the [verification rung](../docs/06-verification.md#the-verification-ladder) you require. |
-| Pause when | The standard triggers are the five in the [execution prompt](execution-prompt.md). Add one only if the task needs it. |
+| Pause when | The standard triggers are the ones in the [execution prompt](execution-prompt.md)'s `<stop_and_ask>` block. Add one only if the task needs it. |
 | If it misses | For example "fix the brief, then effort one level up; 2 attempts; then stop and report". See [fallback](../docs/07-fallback-and-escalation.md). |
+| Packaging | Master is the default for every task, small or large. A surgical gate names one action that waits for your approval. See [packaging](../docs/02-topology-and-strategy.md#packaging-how-much-one-brief-carries). |
 | Topology | For subagents, one purpose per worker. For a workflow, the stages and the pilot slice. |
 | Checkpoints, Unit of work | Together these are the [execution strategy](../docs/02-topology-and-strategy.md#execution-strategy). Most tasks keep both defaults. |
 | Model | Tier first, so the card still makes sense after the next release. This is the session's model, set in the tool. A model for subagents or workflow agents is noted here too, and requested in the prompt or in their definitions. |

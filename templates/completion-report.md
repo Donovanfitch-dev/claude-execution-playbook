@@ -15,7 +15,7 @@ CHANGES
 - {{file, system or artifact}}: {{why it changed}}
 
 EVIDENCE
-- {{command}} -> {{result}} ({{what this covers}})
+- {{command}} -> {{passed | failed | blocked | not run}}: {{the lines that matter}} ({{what this covers}})
 
 NOT VERIFIED
 - {{check that did not run, and why | claim with no evidence | none}}
@@ -35,7 +35,7 @@ FOLLOW-UPS
 
 ## Notes
 
-- The status word has a fixed meaning; see
+- The status word and the check results have fixed meanings; see
   [completion](../docs/08-completion-and-release.md#status-vocabulary).
 - Report what was released separately from whether the task succeeded.
 - A failing check appears under Evidence with its output. It does not move to Follow-ups.

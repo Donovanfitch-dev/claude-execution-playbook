@@ -2,7 +2,11 @@
 
 A decision framework and prompt-template kit for running coding tasks with Claude and Claude
 Code. It helps you choose a model, an effort level and an execution topology on purpose, bound
-what a session may touch and release, and get back a result you can verify.
+what a session may touch and release, keep it working through ordinary obstacles without
+crossing those bounds, and get back a result you can verify.
+
+It is written for developers and small teams who already use Claude Code or the Claude API on
+real repositories and want runs that are predictable and easy to review.
 
 > **Unofficial, and an architectural case study.** This project is not affiliated with,
 > endorsed by, or certified by Anthropic. Its recommendations are the author's, not Anthropic
@@ -12,7 +16,7 @@ what a session may touch and release, and get back a result you can verify.
 
 ## The idea
 
-Every run involves five decisions and four boundaries. Most problems with agent-written changes
+Every run involves six decisions and four boundaries. Most problems with agent-written changes
 trace back to one of them having been left implicit.
 
 | Decision | Default | Where it lives |
@@ -22,11 +26,12 @@ trace back to one of them having been left implicit.
 | **Speed** | Standard | Applied in the tool |
 | **Topology** | One session | Run card and prompt |
 | **Strategy** (checkpoints, unit of work) | No checkpoints; the whole task | Run card and prompt |
+| **Packaging** (master or surgical) | One brief carries the whole task to the final report | Run card and prompt |
 
 | Boundary | The question it answers |
 | --- | --- |
-| **Scope** | What may change, and what must not? |
-| **Authority** | Look, propose or change? Commit, push, release? |
+| **Scope** | What may change, what must not, and how freely may it be restructured? |
+| **Authority** | Look, propose or change? What needs asking first? Commit, push, release? |
 | **Proof** | What observable result means "done"? |
 | **Exit** | When to stop and ask; what happens on a miss; what the report contains |
 
@@ -39,8 +44,10 @@ one-screen **run card** that travels with the prompt.
 
 1. Read the [quick reference](docs/quick-reference.md).
 2. Copy the [run card](templates/run-card.md) and fill it in for your task.
-3. Copy the [quick prompt](templates/quick-prompt.md) for routine work, or the
-   [execution prompt](templates/execution-prompt.md) for anything consequential.
+3. Copy the [quick prompt](templates/quick-prompt.md) for routine work, the
+   [execution prompt](templates/execution-prompt.md) for anything consequential, or the
+   [gated change](templates/gated-change.md) for a risky surface you want to approve step by
+   step.
 4. Compare with a [worked example](examples/README.md).
 
 **As a Claude Code skill**, so `/execution-brief` drafts the run card and prompt for you:
@@ -72,17 +79,17 @@ for one repository instead, copy the folder to that repository's `.claude/skills
 | --- | --- |
 | [docs/00-overview.md](docs/00-overview.md) | The five decisions, the four boundaries, and the ground rules |
 | [docs/01-model-selection.md](docs/01-model-selection.md) | **Model selection decision guide**: model, effort and speed |
-| [docs/02-topology-and-strategy.md](docs/02-topology-and-strategy.md) | **Execution topology and strategy guide**: single session, subagents, workflows; checkpoints and units of work |
-| [docs/03-prompt-construction.md](docs/03-prompt-construction.md) | How to build a prompt that states outcome, proof and boundaries |
-| [docs/04-authority-and-safety.md](docs/04-authority-and-safety.md) | Task modes, scope, release permissions, what a prompt cannot enforce |
-| [docs/05-workspace-isolation.md](docs/05-workspace-isolation.md) | Preflight, one session per work item, Git worktrees |
+| [docs/02-topology-and-strategy.md](docs/02-topology-and-strategy.md) | **Execution topology, strategy and packaging guide**: single session, subagents, workflows; checkpoints and units of work; master briefs and surgical gates |
+| [docs/03-prompt-construction.md](docs/03-prompt-construction.md) | How to build a prompt that states outcome, proof and its whole authority; keeping standing instructions current |
+| [docs/04-authority-and-safety.md](docs/04-authority-and-safety.md) | Task modes, scope and ownership, what may proceed without asking, release permissions, what a prompt cannot enforce |
+| [docs/05-workspace-isolation.md](docs/05-workspace-isolation.md) | Preflight, one writer per checkout, Git worktrees, sessions and handoffs |
 | [docs/06-verification.md](docs/06-verification.md) | A verification ladder and how to set up independent review |
-| [docs/07-fallback-and-escalation.md](docs/07-fallback-and-escalation.md) | Classifying a miss; escalating one step at a time |
-| [docs/08-completion-and-release.md](docs/08-completion-and-release.md) | The completion report and release steps |
+| [docs/07-fallback-and-escalation.md](docs/07-fallback-and-escalation.md) | Keeping going through obstacles but not blockers; classifying a miss; escalating one step at a time |
+| [docs/08-completion-and-release.md](docs/08-completion-and-release.md) | Progress updates, the completion report and release steps |
 | [docs/quick-reference.md](docs/quick-reference.md) | Everything above on one page |
 | [docs/model-data.md](docs/model-data.md) | Dated snapshot of current models, limits and prices, with sources |
-| [templates/](templates/README.md) | Nine copy-ready templates |
-| [examples/](examples/README.md) | Four worked examples on fictional repositories |
+| [templates/](templates/README.md) | Ten copy-ready templates |
+| [examples/](examples/README.md) | Six worked examples on fictional repositories |
 | [skill/execution-brief/](skill/execution-brief/SKILL.md) | The Claude Code skill |
 | [dist/](dist/claude-execution-playbook.md) | The single-file edition, generated from the above |
 
@@ -96,9 +103,11 @@ Chapters 00 to 08, the quick reference and the model data together are the frame
 | [Complex architectural implementation](examples/02-architectural-implementation.md) | Propose first; a change with checkpoints on a payment path |
 | [Multi-agent repository workflow](examples/03-multi-agent-workflow.md) | Planned fan-out with a pilot, one worktree per writer, a verify stage |
 | [Independent security review](examples/04-independent-security-review.md) | Fresh, read-only reviewer working from criteria |
+| [Security-sensitive change with a surgical gate](examples/05-gated-security-change.md) | One named action on an authorization check waits for specific approval |
+| [Long-running task continued from a handoff note](examples/06-long-mission-with-handoff.md) | One master brief over two sessions: persistence, a handoff note, a fresh start |
 
-Each has a filled-in run card, a complete prompt, validation criteria, and a note on what would
-change the recommendation.
+Each has a filled-in run card, a complete prompt, validation criteria, the shape of a complete
+report, and a note on what would change the recommendation.
 
 ## How current is the model information
 
@@ -118,6 +127,9 @@ Checked on every push by CI:
 - Internal links and heading anchors resolve.
 - Every template has a copy block. Every example is complete, has no unfilled placeholders, and
   contains every run card field and every block of the structured templates it uses.
+- The templates that state a prompt's authority, and every example prompt built from them, keep
+  their fixed sentences about asking first, approvals, deliberate blockers and persistence. This
+  catches a dropped safeguard; it does not prove a prompt is safe.
 - Versioned model names and prices appear only in the model data file and the examples.
 - The single-file edition and the skill's reference files match their sources.
 - Markdown lint, and unit tests for the build script.
@@ -134,6 +146,23 @@ Not done, and not claimed:
   skill layout; the briefs it drafts have not been evaluated.
 - **Claude Code specifics age.** Commands and limits are cited to the vendor documentation as of
   the verification date.
+
+## Companion playbook
+
+The [Codex Execution Playbook](https://github.com/Donovanfitch-dev/codex-execution-playbook)
+applies the same method to OpenAI Codex. Each playbook stands on its own; neither needs the
+other.
+
+| Shared across both | Specific to each provider |
+| --- | --- |
+| The decisions are independent: model, effort, speed, topology, strategy and packaging | Model lineups, tier mapping, effort levels and their defaults |
+| Capability is not authority; authority is written in the prompt | How enforcement is applied: Claude Code permission modes, rules and hooks; Codex sandbox modes, approval policies and rules |
+| Scope, ownership, ask-first actions, release permissions | Delegation surfaces: Claude Code subagents and workflows; Codex subagents and Ultra |
+| Keep going through obstacles; leave deliberate blockers alone | Standing instructions: `CLAUDE.md` and skills; `AGENTS.md` and skills |
+| Proof before "done"; one result per check; reports for a reader who was not there | Session tools: worktrees, resume, fork, cloud tasks |
+
+If you work with both, keep one run card format and one set of boundaries for your team, and
+let only the session settings and the enforcement mechanism change with the tool.
 
 ## Related repositories
 

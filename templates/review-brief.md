@@ -40,7 +40,8 @@ Then one entry per finding, most severe first:
 - How to see it fail: an input, a command or a sequence of steps.
 - Severity: blocks release, should fix, or note.
 - Confidence: confirmed by running something, or inferred from reading.
-Then: which criteria you checked and how, and which you could not check.
+Then: which criteria you checked and how, each with its result (passed, failed, blocked or
+not run), and which you could not check.
 </final_report>
 ```
 

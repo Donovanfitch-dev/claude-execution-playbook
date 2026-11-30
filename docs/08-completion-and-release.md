@@ -36,10 +36,27 @@ When a report covers a list of items, as in a workflow or an item-by-item run, e
 one of three: **verified** (its check ran and passed), **failed** (its check ran and failed) or
 **unverified** (its check did not run).
 
+Each check in the Evidence section carries its own result: **passed**, **failed**, **blocked**
+or **not run**, as defined in [verification](06-verification.md#unknown-is-not-pass).
+
 "Verified" has a specific meaning: the rung the task's done conditions asked for was reached
 (see [verification](06-verification.md)). A task can be verified at its own rung while the
 change still needs a higher one before release. Work that passed a build but was asked for observed
 behaviour is "unverified", however confident the author is.
+
+## While the work runs
+
+A report at the end is not the only communication.
+
+- **Interactive sessions.** Before the first tool call, one line on what the session is about to
+  do; a short update every few tool calls; and a note straight away on any material finding,
+  blocker or departure from the brief. The execution prompt's variations include a sentence for
+  this.
+- **Unattended runs.** Updates only for material progress, blockers and departures, then the
+  report.
+- **Updates describe findings and next steps.** Do not ask the model to write out its reasoning.
+  On the current Maximum-tier model that request can be declined as an attempt to extract
+  internal reasoning; see [model data](model-data.md#notes-from-the-vendors-prompting-guides).
 
 ## Reporting rules
 
@@ -51,8 +68,9 @@ behaviour is "unverified", however confident the author is.
   footnote.
 - **Do not round up.** "9 of 11 checks pass; 2 not run because the staging database was
   unreachable" is better than "checks pass".
-- **Keep it readable.** The report is for someone who was not there. Full sentences, no private
-  shorthand from the session, no log dumps.
+- **Keep it readable.** The report is for someone who was not there. Put the outcome and the key
+  points first, use full sentences and plain words, and do not use terms the session invented
+  along the way. No log dumps.
 
 ## Before each release step
 

@@ -6,6 +6,50 @@ All notable changes to this project are recorded here. The format follows
 of a template field or a tier, a minor version adds guidance or templates, and a patch version
 corrects text or refreshes the model data.
 
+## [1.1.0] - 2026-11-30
+
+Execution behaviour: how much one brief carries, how freely a session may restructure code, what
+may proceed without asking, and when a session should keep going or stop. All additions; no
+existing template field or tier changes meaning.
+
+### Added
+
+- **Packaging** as a sixth decision: a master brief carries the whole task to the final report
+  by default; a surgical gate names one action that waits for the owner's specific approval
+  (chapter 02, run card `Packaging` line).
+- **Ownership** in the Scope boundary: maintenance by default, architecture only inside named
+  paths with named fixed contracts (chapter 04, run card `Ownership` line).
+- **What may proceed without asking**: six classes of action, from looking to never, and how to
+  write approval rules that name exact actions (chapter 04).
+- **Keep going: obstacles and blockers**: work through ordinary obstacles, leave deliberate
+  blockers alone, at most two retries per cause, no ending with an offer to continue
+  (chapter 07).
+- **Sessions**: continuing, fresh, from a handoff note, or independent review; context resets
+  and compaction versus a handoff (chapter 05, run card `Session` line).
+- **Keep standing instructions current**: auditing `CLAUDE.md`, skills, subagent definitions,
+  memory and hooks before a model change (chapter 03).
+- What effort does not do (chapter 01); grouping of tool calls (chapter 02); one result per
+  check: passed, failed, blocked, not run (chapter 06); progress updates while work runs
+  (chapter 08).
+- **Gated change** template: analysis first, one named gate with its approval sentence,
+  stepwise change with rollback.
+- Two worked examples: a security-sensitive change with a surgical gate, and a long-running task
+  continued from a handoff note. Every example now has a "Report shape" section.
+- Model data: notes from Anthropic's prompting guide for the current Maximum-tier model, with
+  the figures the new chapters rely on.
+- Checker: the authority templates, and every example prompt built from them, must keep their
+  fixed sentences (`safety` check); examples must have a "Report shape" section.
+
+### Changed
+
+- The execution prompt has a seventh block, `<persistence>`, and its `<stop_and_ask>` block now
+  states the whole authority: ask-first actions, what an approval covers, and what never
+  happens. Its final report asks for one result per check.
+- The handoff note records the authority for the next session and states that approvals do not
+  carry over. The completion report, review brief, subagent brief and CLAUDE.md snippet were
+  updated to match.
+- Model data re-verified against Anthropic's documentation on 2026-11-30. No table value changed.
+
 ## [1.0.0] - 2026-11-10
 
 First public edition.

@@ -55,6 +55,7 @@ PARTS: list[tuple[str, list[str]]] = [
             "templates/run-card.md",
             "templates/execution-prompt.md",
             "templates/quick-prompt.md",
+            "templates/gated-change.md",
             "templates/subagent-brief.md",
             "templates/workflow-plan.md",
             "templates/review-brief.md",
@@ -71,6 +72,8 @@ PARTS: list[tuple[str, list[str]]] = [
             "examples/02-architectural-implementation.md",
             "examples/03-multi-agent-workflow.md",
             "examples/04-independent-security-review.md",
+            "examples/05-gated-security-change.md",
+            "examples/06-long-mission-with-handoff.md",
         ],
     ),
 ]

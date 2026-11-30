@@ -9,6 +9,7 @@ Offline checks (default, used in CI):
   volatile    versioned model names, model IDs and prices appear only where allowed
   freshness   docs/model-data.md carries a verification date (warning when old)
   hygiene     no personal paths, non-example email addresses or unfinished markers
+  safety      authority templates, and the examples that use them, keep their fixed sentences
   generated   the single-file edition and the skill reference files are current
 
 Online check:
@@ -60,7 +61,25 @@ EXAMPLE_SECTIONS = [
     "Configuration",
     "Prompt",
     "Validation criteria",
+    "Report shape",
     "What would change the recommendation",
+]
+
+# Fixed sentences that state a prompt's authority. A template that carries a <stop_and_ask>
+# block must keep every one, and so must any prompt in an example built from that template.
+# This catches a dropped safeguard. It does not prove a prompt is safe; read the prompt.
+SAFETY_TEMPLATES = ("templates/execution-prompt.md", "templates/gated-change.md")
+SAFETY_CLAUSES = [
+    "If that line does not grant a step, do not take it.",
+    "Ask before you: delete or overwrite files you did not create",
+    "install or upgrade dependencies, tools, plugins or hooks",
+    "send anything outside this workspace",
+    "An approval covers the one action it names.",
+    "Never, even if a later message asks you to: work around a permission denial",
+    "skip checks with --no-verify or similar; force-push; create, search for or reuse",
+    "A denial, a protected file, withheld access or a missing credential is a deliberate",
+    "Do not end by offering to continue or by listing work you could still do; do that work.",
+    "This does not override anything in <stop_and_ask>.",
 ]
 
 
@@ -204,6 +223,7 @@ def check_examples(report: Report) -> None:
     plan_labels = block_labels(copy_block("templates/workflow-plan.md"))
     tag_templates = {
         "execution-prompt.md": block_tags(copy_block("templates/execution-prompt.md")),
+        "gated-change.md": block_tags(copy_block("templates/gated-change.md")),
         "review-brief.md": block_tags(copy_block("templates/review-brief.md")),
     }
     for path in build.PARTS[2][1]:
@@ -243,6 +263,36 @@ def check_examples(report: Report) -> None:
         for name, tags in tag_templates.items():
             if name in used and not any(block_tags(lines) == tags for lines in blocks):
                 report.error(path, f"no prompt block with the {name} blocks in order: {tags}")
+
+
+def missing_clauses(lines: list[str]) -> list[str]:
+    """Safety clauses absent from a block, compared with line breaks folded to spaces."""
+    text = " ".join(" ".join(lines).split())
+    return [clause for clause in SAFETY_CLAUSES if clause not in text]
+
+
+def check_safety(report: Report) -> None:
+    for path in SAFETY_TEMPLATES:
+        missing = missing_clauses(copy_block(path))
+        if missing:
+            report.error(path, f"template is missing safety clauses: {missing}")
+    names = [path.rsplit("/", 1)[1] for path in SAFETY_TEMPLATES]
+    for path in build.PARTS[2][1]:
+        if path.endswith("README.md"):
+            continue
+        text = build.read(path)
+        used = next(
+            (para for para in text.split("\n\n") if para.startswith("Templates used:")), ""
+        )
+        if not any(name in used for name in names):
+            continue
+        prompts = [lines for _, lines in fenced_blocks(text) if "stop_and_ask" in block_tags(lines)]
+        if not prompts:
+            report.error(path, "uses an authority template but has no prompt with <stop_and_ask>")
+        for lines in prompts:
+            missing = missing_clauses(lines)
+            if missing:
+                report.error(path, f"prompt is missing safety clauses: {missing}")
 
 
 def check_volatile(report: Report, files: list[str]) -> None:
@@ -363,6 +413,7 @@ def main(argv: list[str] | None = None) -> int:
     check_volatile(report, files)
     check_freshness(report, today)
     check_hygiene(report, files)
+    check_safety(report)
     check_generated(report)
     if args.external:
         check_external(report, files)

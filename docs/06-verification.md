@@ -60,6 +60,18 @@ A check that did not run is reported as **not run**, with the reason. It is neve
 target. A final report needs a place for this; the
 [completion report](../templates/completion-report.md) has one.
 
+Each check gets exactly one result:
+
+| Result | Meaning |
+| --- | --- |
+| **passed** | It ran in this session and the output shows success |
+| **failed** | It ran in this session and the output shows failure |
+| **blocked** | It could not run because of a named blocker, such as a denied permission or a missing credential; the report names it |
+| **not run** | It was planned and not executed |
+
+A claim that no check in this session supports is **unverified**, however likely it is. Never
+report a planned check as run, or a build as proof of behaviour it does not test.
+
 ### Match the check to the claim
 
 | Claim | A check that supports it |
@@ -94,7 +106,10 @@ Then verify the findings before acting on them. A reviewer's claim is evidence, 
 confident voice whether it is right or wrong.
 
 In Claude Code, a fresh subagent or a second session both work as reviewers; the best practices
-page describes each. The [review brief](../templates/review-brief.md) is written for this.
+page describes each. A fresh session is not entirely blank: `CLAUDE.md` files load into every
+session, and so does auto memory where it is on
+([memory](https://code.claude.com/docs/en/memory)). Check that neither carries the author's
+conclusions about the change under review. The [review brief](../templates/review-brief.md) is written for this.
 
 ## Checks the session can run by itself
 
@@ -113,3 +128,6 @@ line in it.
 - **Not more effort.** A session checking its own work shares its own assumptions, however much
   effort it spends.
 - **Not a longer report.** Evidence is a command and its output, not a paragraph of reassurance.
+- **Not a template check.** A script that confirms a prompt contains the right sentences, like
+  this repository's checker, catches a dropped safeguard. It cannot tell you the session
+  followed the prompt, or that the prompt is safe for your task. Read the filled-in prompt.

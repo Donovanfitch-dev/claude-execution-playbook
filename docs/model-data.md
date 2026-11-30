@@ -1,6 +1,7 @@
 # Model and platform data (volatile)
 
-**Verified: 2026-11-10**, by reading the linked Anthropic pages on that date.
+**Verified: 2026-11-30**, by reading the linked Anthropic pages on that date. (First verified
+2026-11-10; no table value changed on re-verification.)
 
 This is the only file in the playbook that names model versions, IDs, prices and product limits.
 Everything here is a snapshot of vendor documentation, not policy, and it will go out of date.
@@ -116,6 +117,32 @@ floor, not a schedule.
 
 Several of these carry minimum client versions in the documentation. If a command behaves
 differently for you, check your version against the page.
+
+## Notes from the vendor's prompting guides
+
+Source: [Prompting Claude Fable 5.2](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2).
+The chapters state the principles; this section keeps the model-specific findings and numbers,
+because they are measurements on one model and will change. All figures are Anthropic's, from
+its own testing as described on that page; this playbook has not reproduced them.
+
+| Topic | What the page reports for Claude Fable 5.2 | Where the playbook uses it |
+| --- | --- | --- |
+| Effort | Start at `high`, its API default; most of the capability gain arrives at `high`; move down to `medium` where your evals hold; `xhigh` only where a gain was measured; `max` for measuring the ceiling or rare tasks where time and tokens do not matter. Rerun the effort sweep instead of carrying a setting over from another model | [Effort](01-model-selection.md#effort) |
+| What effort does not do | Effort has little effect on reply length. An instruction to answer without deliberating did not stop thinking at `medium` and above | [What effort does not do](01-model-selection.md#what-effort-does-not-do) |
+| Finishing the task | Early stops are more common at `low` and `medium`. With a version of the page's persistence text, about half as many replayed sessions ended with continuable unfinished work, output tokens rose by about 30 percent, and the page advises keeping your own confirmation step for risky actions | [Keep going](07-fallback-and-escalation.md#keep-going-obstacles-and-blockers) |
+| Approval rules | A rule listing "sending messages to people outside this conversation" among steps needing approval made the model hold back about half of its routine requests in unattended simulated tasks. The page recommends replying with the exact action ("Yes, run the migration on the staging database") rather than "continue" | [Writing approval rules](04-authority-and-safety.md#writing-approval-rules) |
+| Code ownership | With an ownership sentence, the model consolidated duplicated code in about 75 percent of small-task runs (under 10 percent without it), output tokens rose by about 70 to 80 percent, it made unrequested changes and sometimes changed existing behaviour; a scope-limiting rule earlier in the prompt did not cancel the effect, and its summaries often left out small changes | [Ownership](04-authority-and-safety.md#ownership-maintenance-or-architecture) |
+| Subagents | At `xhigh` and `max`, the model used subagents in an agentic coding product to review its own work; subagents can be a large part of a session's cost; standing instructions to delegate in prompts, skills and agent files should be reviewed first | [Topology](02-topology-and-strategy.md#subagents) |
+| Caution building up | Cautious instructions accumulate in memory, notes and instruction files and cause unnecessary approval requests; the model treats "never" as absolute | [Standing instructions](03-prompt-construction.md#keep-standing-instructions-current) |
+| Prompts from earlier models | Reconsider standing delegation lines, token budgets shown to the model, instructions to think less, hard style rules, and accumulated cautions | [Standing instructions](03-prompt-construction.md#keep-standing-instructions-current) |
+| Progress and reports | Updates between tool calls arrive as `thinking` blocks whose text is empty at the default `thinking.display` of `"omitted"`; the page suggests `"updates"` (beta) or `"summarized"`, an opening line before the first tool call, and reports written for a reader who has not seen the session | [While the work runs](08-completion-and-release.md#while-the-work-runs) |
+| Refusals | A declined request returns `stop_reason: "refusal"` with a `stop_details.category` such as `cyber`, `bio`, `frontier_llm`, `reasoning_extraction` or `general_harms`. Instructions that ask the model to write out its reasoning in the response should be removed | [Outcomes that are not errors](07-fallback-and-escalation.md#outcomes-that-are-not-errors) |
+
+The same page notes that on this model, changing the system prompt, the tools or an earlier
+message invalidates later thinking blocks (the request fails a prefix check), so harnesses
+should keep conversation history append-only apart from compaction and context editing.
+The [models overview](https://platform.claude.com/docs/en/about-claude/models/overview) lists the
+Amazon Bedrock ID for this model as `global.anthropic.claude-fable-5-2`.
 
 ## Re-verifying this file
 

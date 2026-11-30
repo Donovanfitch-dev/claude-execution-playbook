@@ -23,6 +23,7 @@ on the run card.
 | **Topology** | Single session | **Subagents**: independent, read-heavy, or fresh-eyes work. **Workflow**: the same operation over many items, or a plan that must be repeatable |
 | **Strategy: checkpoints** | None | **Approve the plan first**: the approach is open. **Named points**: a later step should not happen unless an earlier one worked |
 | **Strategy: unit of work** | The whole task | **One item at a time**: the items are alike, independent, and each has its own check |
+| **Packaging** | Master: one brief carries the task to the final report, whatever its size | **Surgical gate**: one named action that must wait for your specific approval |
 
 Before delegating, the independence test:
 
@@ -36,8 +37,8 @@ Any "no": keep it in one session.
 
 | Boundary | Write down |
 | --- | --- |
-| **Scope** | What may change; what must not |
-| **Authority** | Mode: investigate, propose, change or review. Permissions: commit, push, pull request, release, each off unless granted for a named target |
+| **Scope** | What may change; what must not. Ownership: maintenance (default, smallest change) or architecture (named paths, fixed contracts) |
+| **Authority** | Mode: investigate, propose, change or review. Permissions: commit, push, pull request, release, each off unless granted for a named target. Ask first before lasting, risky or outside-the-workspace actions, named exactly. Never work around a denial or a check |
 | **Proof** | Done conditions that can be observed; the checks and the evidence to capture; the verification rung required |
 | **Exit** | When to pause and ask; what to try on a miss and how many times; the shape of the final report |
 
@@ -48,7 +49,21 @@ Pause and ask when: the way forward is outside "may change"; a step cannot be un
 granted; access is missing; the brief and the repository disagree and it matters; the location
 is unclear.
 
-## 4. Verification rungs
+## 4. Common tasks
+
+| Task | Start with | Plan | Template |
+| --- | --- | --- | --- |
+| Routine coding | Everyday, default effort | Single session | Quick prompt |
+| Bounded implementation | Everyday if the path is known, else Advanced | Single session, master | Execution prompt |
+| Complex debugging | Advanced, `high` | Investigate, then change | Execution prompt |
+| Architectural change | Advanced, `high` | Propose first; architecture ownership in a named boundary | Execution prompt |
+| Security-sensitive change | Advanced, `high` | Surgical gate | Gated change |
+| Same change across many items | Advanced orchestrator, lower-tier workers | Workflow with pilot and verify stage | Workflow plan |
+| Cross-repository work | Per repository | One work item per repository | Execution prompt, per repository |
+| Long-horizon engineering | By difficulty, not duration | Master, handoff notes | Execution prompt, handoff note |
+| Independent review | At least the author's tier | Fresh session, read-only | Review brief |
+
+## 5. Verification rungs
 
 | Rung | Evidence | Typical minimum for |
 | --- | --- | --- |
@@ -60,16 +75,21 @@ is unclear.
 
 A check that did not run is reported as not run.
 
-## 5. On a miss
+## 6. Keep going, and on a miss
 
-Classify first: **brief**, **environment**, **scope** or **capability**. Only a capability miss
-climbs the ladder: raise effort a level at a time, then move up a tier, then go back to the
-owner. A retry never widens scope or permissions.
+During the run: work through ordinary obstacles (errors, timeouts, empty results); leave
+deliberate blockers (denials, protected files, missing credentials) and report them; retry a
+cause at most twice; do not end with an offer to continue while authorized work remains.
 
-## 6. Final report
+After a miss: classify first: **brief**, **environment**, **scope** or **capability**. Only a
+capability miss climbs the ladder: raise effort a level at a time, then move up a tier, then go
+back to the owner. A retry never widens scope or permissions.
+
+## 7. Final report
 
 Outcome and status word first (verified, unverified, partial, blocked, not started). Then
-changes, evidence, not verified, differences from the brief, workspace state, follow-ups.
+changes, evidence with one result per check (passed, failed, blocked, not run), not verified,
+differences from the brief, workspace state, follow-ups. Write for someone who was not there.
 
 ## Templates
 
@@ -78,6 +98,7 @@ changes, evidence, not verified, differences from the brief, workspace state, fo
 | Record the decisions | [Run card](../templates/run-card.md) |
 | Consequential task | [Execution prompt](../templates/execution-prompt.md) |
 | Routine task | [Quick prompt](../templates/quick-prompt.md) |
+| Risky surface, approved at a named step | [Gated change](../templates/gated-change.md) |
 | Delegate | [Subagent brief](../templates/subagent-brief.md) |
 | Fan out | [Workflow plan](../templates/workflow-plan.md) |
 | Review | [Review brief](../templates/review-brief.md) |

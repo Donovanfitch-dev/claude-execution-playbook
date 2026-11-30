@@ -91,17 +91,45 @@ class TemplateTests(unittest.TestCase):
     def test_execution_prompt_blocks(self):
         tags = check.block_tags(check.copy_block("templates/execution-prompt.md"))
         self.assertEqual(
-            tags, ["task", "proof", "background", "boundaries", "stop_and_ask", "final_report"]
+            tags,
+            ["task", "proof", "background", "boundaries", "stop_and_ask", "persistence",
+             "final_report"],
+        )
+
+    def test_gated_change_blocks(self):
+        tags = check.block_tags(check.copy_block("templates/gated-change.md"))
+        self.assertEqual(
+            tags,
+            ["task", "analysis", "gates", "proof", "background", "boundaries", "stop_and_ask",
+             "persistence", "final_report"],
         )
 
     def test_run_card_fields(self):
         labels = check.block_labels(check.copy_block("templates/run-card.md"))
         self.assertEqual(
             labels,
-            ["Task", "Where", "May change", "Must not change", "Mode", "Permissions",
-             "Done when", "Checks", "Pause when", "If it misses", "Topology", "Checkpoints", "Unit of work",
-             "Model", "Effort", "Speed", "Availability"],
+            ["Task", "Where", "Session", "May change", "Must not change", "Ownership", "Mode",
+             "Permissions", "Done when", "Checks", "Pause when", "If it misses", "Packaging",
+             "Topology", "Checkpoints", "Unit of work", "Model", "Effort", "Speed", "Availability"],
         )
+
+
+class SafetyTests(unittest.TestCase):
+    def test_templates_keep_every_clause(self):
+        for path in check.SAFETY_TEMPLATES:
+            self.assertEqual(check.missing_clauses(check.copy_block(path)), [], path)
+
+    def test_a_dropped_clause_is_reported(self):
+        lines = check.copy_block("templates/execution-prompt.md")
+        weakened = [line.replace("force-push; ", "") for line in lines]
+        self.assertEqual(
+            check.missing_clauses(weakened),
+            ["skip checks with --no-verify or similar; force-push; create, search for or reuse"],
+        )
+
+    def test_line_breaks_do_not_matter(self):
+        lines = ["An approval covers", "the one action it names."]
+        self.assertNotIn("An approval covers the one action it names.", check.missing_clauses(lines))
 
 
 if __name__ == "__main__":

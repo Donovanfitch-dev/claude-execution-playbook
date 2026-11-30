@@ -22,10 +22,12 @@ that did not write the change checks it.
 RUN CARD
 Task:             A verdict on whether the unsubscribe change meets its security criteria, with evidence per finding.
 Where:            notify-gateway, branch feat/unsubscribe-links, clean working tree
+Session:          independent review
 
 Scope
 May change:       nothing
 Must not change:  every file; the reviewer does not edit, commit or fix
+Ownership:        maintenance (the reviewer changes nothing)
 
 Authority
 Mode:             review
@@ -41,6 +43,7 @@ Pause when:       the standard triggers
 If it misses:     if criteria cannot be checked from the repository, report which and why; 1 attempt
 
 Plan (also stated in the prompt)
+Packaging:        master
 Topology:         single session, fresh, with no access to the author's conversation
 Checkpoints:      none
 Unit of work:     the whole task
@@ -151,6 +154,18 @@ Then, before acting on it:
 - [ ] Fixes are a new change-mode work item with their own run card, and the fixed diff is
       reviewed again.
 - [ ] A person reads the review and the diff before the pull request is merged (rung 5).
+
+## Report shape
+
+The example has not been run, so there is no real output to show. A complete review contains:
+
+- **Verdict first:** meets the criteria, does not meet them, or cannot tell.
+- **Findings, most severe first:** each with file and line, what is wrong, a way to see it fail,
+  a severity and whether it was confirmed by running something or inferred from reading.
+- **Criteria coverage:** each criterion with how it was checked and its result (passed, failed,
+  blocked or not run), and the ones that could not be checked.
+- **"No defects found"** is an acceptable verdict, and the report should not pad it with style
+  comments.
 
 ## What would change the recommendation
 

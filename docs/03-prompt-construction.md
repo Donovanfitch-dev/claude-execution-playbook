@@ -49,15 +49,16 @@ the prompt beneath it.
 
 ## Anatomy of an execution prompt
 
-The [execution prompt template](../templates/execution-prompt.md) has six blocks.
+The [execution prompt template](../templates/execution-prompt.md) has seven blocks.
 
 | Block | Carries | Write |
 | --- | --- | --- |
 | `<task>` | The finished result and the task mode | One or two sentences; the mode is investigate, propose, change or review |
 | `<proof>` | The Proof boundary, and from Exit what to do when a check fails | Observable done conditions, the checks that show them, and the retry rule |
 | `<background>` | What is not in the repository | Why it matters, what is already decided, what was found earlier, what to read first |
-| `<boundaries>` | Scope, Authority and the run plan | May change, must not change, topology, checkpoints, unit of work, permissions |
-| `<stop_and_ask>` | From Exit, when to pause | The triggers for pausing instead of deciding |
+| `<boundaries>` | Scope, Authority and the run plan | May change, must not change, ownership, packaging, topology, checkpoints, unit of work, permissions |
+| `<stop_and_ask>` | From Exit, when to pause, and the rest of Authority | The triggers for pausing, the actions to ask about first, what an approval covers, and what never happens |
+| `<persistence>` | From Exit, when not to pause | Work through ordinary obstacles, leave deliberate blockers, bounded retries, no ending with an offer to continue |
 | `<final_report>` | From Exit, the report | Outcome and status first, then evidence, gaps and workspace state |
 
 Notes on individual blocks:
@@ -71,7 +72,22 @@ Notes on individual blocks:
 - **`<boundaries>`: write the permissions out even when they are all "no".** An explicit "commit
   no" reads differently from silence. See [authority and safety](04-authority-and-safety.md).
 - **`<stop_and_ask>`: keep it short and real.** A handful of triggers that matter beat fifteen
-  that cause a stop on every run.
+  that cause a stop on every run. Name exact actions ("ask before deleting files you did not
+  create"), not broad categories; a broad rule makes the model hold back routine work too.
+- **`<persistence>`: pair it with `<stop_and_ask>`.** Text that tells the model to keep going
+  makes it ask less often, so it must sit next to the rules that say when to ask anyway.
+
+## Put the whole authority in the prompt
+
+The session sees the prompt and the files it reads. It does not see this playbook, your team's
+policy page or last week's conversation. So the prompt has to state, in its own words, what may
+proceed without asking, what needs asking first, what an approval covers, and what never
+happens. A line such as "follow our usual rules" or "see the release policy" gives the session
+nothing to act on.
+
+The execution prompt's `<stop_and_ask>` block is written to be that complete statement in about
+fifteen lines. Keep its fixed sentences when you fill it in, and add task-specific triggers
+below them.
 
 ## Size the prompt to the task
 
@@ -81,6 +97,7 @@ Not every task needs six blocks.
 | --- | --- |
 | A routine, bounded change with an obvious check | The [quick prompt](../templates/quick-prompt.md): task, scope, check, report |
 | A consequential or multi-step change | The full [execution prompt](../templates/execution-prompt.md) |
+| A settled change to a risky surface, approved at a named step | The [gated change](../templates/gated-change.md) |
 | A handoff to a worker | The [subagent brief](../templates/subagent-brief.md) |
 | A review by a fresh session | The [review brief](../templates/review-brief.md) |
 
@@ -107,6 +124,28 @@ each prompt. In Claude Code that is `CLAUDE.md`
 target under 200 lines, and the best practices page calls the command that runs your checks the
 single most useful line in it. The [CLAUDE.md snippet](../templates/claude-md-snippet.md) is a
 starting point.
+
+### Keep standing instructions current
+
+Instructions accumulate. Memory files, notes, `CLAUDE.md`, skills and subagent definitions
+collect cautions from past sessions, and a model that follows instructions closely follows those
+too, including the ones whose reason has gone. Anthropic's prompting guide for its current Maximum-tier model describes
+the result: unnecessary approval requests, blocked work, and more delegation than the task
+needs. Before a
+model change, and from time to time anyway, read everything that loads into every session:
+
+| Look in | For |
+| --- | --- |
+| `CLAUDE.md` files (user, project, nested) | Rules whose reason no longer holds; "never" where "ask first" was meant; an ownership sentence ("you own this codebase"), which belongs in one task's prompt only |
+| Skills, slash commands, subagent definitions | Standing instructions to delegate, and descriptions that invite it |
+| Memory and notes | Old cautions such as "never retry" or "stop at the first error" that block ordinary work |
+| Hooks and anything they inject | Text added to every session that you no longer intend |
+| Prompts and harness text carried from an older model | Requests to write out reasoning, instructions to think less, and token budgets shown to the model |
+
+For each finding, note the file and line, what is wrong, and the exact replacement. Rewrite
+absolute rules with their scope and reason instead of deleting a safeguard you still need, and
+make the change as its own reviewed task. A third-party skill or style guide is optional: it can
+shape style inside a task, but it never adds permissions or overrides the task's boundaries.
 
 ## Anti-patterns
 

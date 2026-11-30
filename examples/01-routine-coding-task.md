@@ -16,10 +16,12 @@ The handler is one file, the tests for it are one file, and the test runner is a
 RUN CARD
 Task:             GET /loans rejects an invalid limit with a 400 and a clear message, not a 500.
 Where:            bookshelf-api, branch fix/loans-limit-validation
+Session:          fresh
 
 Scope
 May change:       src/routes/loans.ts, tests/routes/loans.test.ts
 Must not change:  responses for valid requests, other routes, existing uncommitted work
+Ownership:        maintenance
 
 Authority
 Mode:             change
@@ -35,6 +37,7 @@ Pause when:       the change needs a file outside the two named above
 If it misses:     fix the brief once, then effort one level up; 2 attempts; then stop and report
 
 Plan (also stated in the prompt)
+Packaging:        master
 Topology:         single session
 Checkpoints:      none
 Unit of work:     the whole task
@@ -80,6 +83,21 @@ Accept the result when all of these hold:
 - [ ] `npm run lint` output is shown and reports no new warnings.
 - [ ] `git diff --stat` lists only the two files named in the scope.
 - [ ] The report says the work is uncommitted.
+
+## Report shape
+
+The example has not been run, so there is no real output to show. A complete report for this
+task contains:
+
+- **Outcome:** one sentence naming the new behaviour for invalid `limit` values, and a status
+  word. "Verified" only if both checks ran and passed in the session.
+- **Changes:** the two files, one line each.
+- **Evidence:** `npm test -- loans` and `npm run lint`, each with its result (passed, failed,
+  blocked or not run) and the summary line of its output.
+- **Not verified:** normally "none" for a task this size; anything else is a flag.
+- **Workspace:** the branch name, the changes left uncommitted, nothing pushed.
+
+A report that says "tests pass" without the command and its output does not meet the brief.
 
 ## What would change the recommendation
 

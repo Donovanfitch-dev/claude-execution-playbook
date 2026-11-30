@@ -88,6 +88,23 @@ defaults, and treat a setting carried over from another model as untested.
    signal, because a checker that passes bad work lets failures through, and each first-pass
    failure costs a second run of wall-clock time.
 
+### What effort does not do
+
+- **It does not set the length of the answer.** The vendor's prompting guide for the current
+  Maximum-tier model reports that effort has little effect on reply length. Ask for the length and
+  shape you want in the prompt.
+- **It is not switched off by asking.** The same guide reports that an instruction to answer
+  without deliberating did not stop that model from thinking at `medium` and above. To get less
+  thinking, lower the effort instead of adding a line to the prompt.
+- **Lower effort stops earlier.** On long, multi-step tasks, a model at `low` or `medium` is more
+  likely to end a turn before the work is done: listing what is left, offering to continue, or
+  stopping at an ordinary error. If you run agentic work at those levels, include the
+  [persistence block](../templates/execution-prompt.md) and keep your own confirmation step for
+  risky actions. See [keep going](07-fallback-and-escalation.md#keep-going-obstacles-and-blockers).
+
+The measurements behind these notes are model-specific and dated; they are summarized in
+[model data](model-data.md#notes-from-the-vendors-prompting-guides).
+
 ## Speed
 
 Some models offer a faster serving mode at a higher price

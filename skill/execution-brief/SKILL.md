@@ -35,8 +35,12 @@ when you fill in a template.
    one obvious check; the execution prompt otherwise; the review brief for a review. Add a
    workflow plan when the topology is a workflow. If the task is on a risky surface and no
    proposal exists yet, draft a propose-mode brief instead of a change-mode one, and say why.
+   If the approach is settled and the user wants to approve the risky step, use the gated
+   change, with one named gate and its approval sentence.
 4. **Fill everything in.** No placeholder braces left. Write all four permissions out even when
-   each is "no". Make the done conditions checkable and name the commands.
+   each is "no". Make the done conditions checkable and name the commands. Keep every fixed
+   sentence in `<stop_and_ask>` and `<persistence>` word for word; add task-specific triggers
+   below them. Packaging is master and ownership is maintenance unless the user asks otherwise.
 5. **Return the run card and the prompt**, each in its own fenced block so they can be copied,
    and the workflow plan as a third block when there is one. If you assumed something the user
    should confirm, add it underneath in a line or two.
@@ -48,5 +52,7 @@ when you fill in a template.
   the work passes the independence test, and name the independent pieces.
 - Raise the tier or the effort level for hard reasoning or a weak check, and say which. Task
   size is not a reason.
+- Never add an ownership sentence unless the user chose architecture ownership and named the
+  boundary.
 - These are the playbook's recommendations, not Anthropic requirements. Where the user or the
   repository says something different, do what they say and mention the difference.

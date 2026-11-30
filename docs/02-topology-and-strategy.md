@@ -1,8 +1,10 @@
-# Execution topology and strategy guide
+# Execution topology, strategy and packaging guide
 
 **Topology** is how many sessions do the work and who coordinates them. **Strategy** is where a
-run pauses and whether it works through a list. Both are separate from model and effort: a
-stronger model does not need more agents, and more agents do not make a weak plan stronger.
+run pauses and whether it works through a list. **Packaging** is how much of the work one brief
+carries, and which single action waits for your approval. All three are separate from model and
+effort: a stronger model does not need more agents, and more agents do not make a weak plan
+stronger.
 
 ## The three topologies
 
@@ -19,7 +21,12 @@ decides turn by turn what to spawn next, and a workflow moves the loop and the i
 results into a script.
 
 **Single session is the default.** Move off it only when you can name what the extra sessions
-buy.
+buy, in a form you could check afterwards: wall-clock time saved on pieces that really are
+independent, a large exploration kept out of the main context, or a reviewer that has not seen
+the work. "More thorough" is not on that list.
+
+A model that is better at delegating is not a reason to delegate. Delegation quality is a
+capability; the number of agents a task may use is your decision.
 
 ## The independence test
 
@@ -134,6 +141,11 @@ check to pass or for you.
 | Approve the plan first | The approach is open, or you want to see the route before any file changes |
 | Pause at named points | A later step should not happen unless an earlier one worked, such as running a data migration before switching code to use it |
 
+When what follows a pause is one action you want to approve yourself, such as the first change
+to an authorization check, make it a
+[surgical gate](#surgical-gate-one-named-action-waits) instead: name it on the run card's
+Packaging line, with the approval wording.
+
 For "approve the plan first", Claude Code has a mode for it. The
 [permission modes](https://code.claude.com/docs/en/permission-modes) page describes plan mode as
 telling the model to research and propose changes without making them; edits begin when you
@@ -159,7 +171,7 @@ and the items are truly independent, that is also the case for a
 [workflow](#orchestrated-workflows); the item loop is the single-session version of the same
 idea.
 
-### Order of tool calls
+### Order and grouping of tool calls
 
 You rarely need to say anything about this. Anthropic's
 [prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices)
@@ -167,13 +179,79 @@ note that current models run independent tool calls in parallel by default, for 
 several files at once, and that the behaviour can be steered from the prompt. If an order
 matters for a reason the model cannot see, state the order and the reason.
 
+Three rules hold either way:
+
+- **Group only independent, read-only work.** Reading several files at once is fine. A change
+  whose next step depends on the result of the last one runs one step at a time, and so does
+  anything that needs a judgement about governance or safety.
+- **Keep output bounded and attributable.** A combined command that prints thousands of lines,
+  or mixes the results of several checks, makes failures harder to see. Each result should be
+  traceable to the command that produced it.
+- **Do not promise speed.** Fewer requests and fewer tokens are a plausible benefit of grouping.
+  Faster or better results are not established by it, so do not set a call limit or claim one.
+
+## Packaging: how much one brief carries
+
+### Master: the whole task in one brief
+
+The default is one brief that carries the task from investigation through the change, the
+checks, the fixes the checks call for, and the final report. Prefer it to a chain of small
+prompts that each ask for the next step, once you know the outcome, the scope and the proof.
+This holds for a one-line fix as much as for a week of work: a small task is a one-stage master
+brief, not a different kind of prompt.
+
+A master brief needs a clear result, a clear scope and done conditions you can state. If one of
+those is missing, that is a reason to stop and ask, not a reason to split the task into smaller
+prompts.
+
+Inside a master brief, the session:
+
+- establishes context once and reuses what it has verified, instead of rediscovering it;
+- does not return a plan for approval when the mode is change; it plans as much as the risk
+  requires and carries on;
+- works through ordinary failures (see [keep going](07-fallback-and-escalation.md#keep-going-obstacles-and-blockers));
+- stops only at a real boundary: a stop-and-ask trigger, a missing permission, or a named gate;
+- ends with one report that stands on its own.
+
+"Master" here is a way of packaging a task. It is not a workflow and not a reason to add agents:
+a master brief runs in one session unless the run card says otherwise.
+
+### Surgical gate: one named action waits
+
+Some tasks contain one action that you want to approve yourself before it happens: the first
+change to an authorization check, a migration on real data, a deletion that cannot be undone. A
+surgical gate names that action inside the master brief. The rest of the task proceeds as
+usual.
+
+| A gate | Write it as |
+| --- | --- |
+| Names one action | "G1: apply migration 0042 to the staging database", not "G1: the database work" |
+| States the evidence the session shows first | The analysis, the failing test, the rollback it has prepared |
+| States the approval wording | "Approved: G1, apply migration 0042 to staging" |
+| Lets independent work continue | Tests, documentation and rollback scripts usually do not depend on the gated step |
+| Runs the gated part one step at a time | Each step checked before the next; a failed step undone and reported |
+
+Three things a gate is not:
+
+- **Not an approval.** Writing the gate into the brief does not authorize the action. Your reply
+  does, and only for the action it names.
+- **Not a fallback for an unclear task.** If you cannot name the action, the task is not ready.
+  Run it in propose mode first.
+- **Not a way to split routine work.** A brief that gates every step of an ordinary change
+  produces many interruptions and no extra safety. Gate the action that is expensive to get
+  wrong, and nothing else.
+
+The [gated change](../templates/gated-change.md) brief is built around one gate on a risky
+surface.
+
 ## Recording the decision
 
 ```text
+Packaging:     master
 Topology:      subagents (2: one maps call sites read-only; one reviews the final diff)
 Checkpoints:   none
 Unit of work:  each call site, checked by the type checker and that file's tests
 ```
 
-A reader should be able to tell from those lines how many sessions ran, what each was for, where
-the run paused, and what was checked item by item.
+A reader should be able to tell from those lines how much the brief carried, how many sessions
+ran, what each was for, where the run paused, and what was checked item by item.

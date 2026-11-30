@@ -26,11 +26,13 @@ split into two work items:
 RUN CARD
 Task:             A repeated webhook delivery for the same provider event creates no second payment record.
 Where:            invoice-service, worktree webhook-idempotency (branch worktree-webhook-idempotency)
+Session:          fresh, briefed from the approved proposal
 
 Scope
 May change:       migrations/, app/webhooks/, app/models/processed_event.py, tests/webhooks/
 Must not change:  the webhook's response codes and body, the payments table schema,
                   provider signature verification, existing uncommitted work
+Ownership:        maintenance
 
 Authority
 Mode:             change
@@ -48,6 +50,7 @@ Pause when:       the standard triggers, and a failed checkpoint or a migration 
 If it misses:     report at the failed checkpoint and do not continue past it; 1 attempt per checkpoint
 
 Plan (also stated in the prompt)
+Packaging:        master
 Topology:         single session
 Checkpoints:      after the failing test; after the migration; after the handler change
 Unit of work:     the whole task
@@ -116,8 +119,10 @@ If they disagree and it matters: pause and tell me.
 May change: migrations/, app/webhooks/, app/models/processed_event.py, tests/webhooks/
 Must not change: the webhook's response codes and body, the payments table schema, provider
 signature verification, or any uncommitted work already in the tree.
-Make the smallest change that meets the proof. If you notice something else worth fixing, list
-it in the report instead of fixing it.
+Ownership: maintenance: make the smallest change that meets the proof, and keep the existing
+structure; if you notice something else worth fixing, list it in the report instead of fixing it.
+Packaging: master: carry the task through investigation, the change, the checks and any fixes
+they need, to the final report, without stopping to return a plan.
 Topology: single session
 Checkpoints: pause, show me the evidence, and wait at each of these:
   1. after writing the duplicate-delivery test and showing it fail;
@@ -129,25 +134,49 @@ If that line does not grant a step, do not take it.
 </boundaries>
 
 <stop_and_ask>
-Carry on without asking for anything you can undo. Pause and tell me what you found when:
+Carry on without asking for anything you can undo inside "may change": reading, editing, running
+checks, and removing files and processes that you created. Pause and tell me what you found when:
 - the only way forward touches something outside "may change";
 - a step cannot be undone and the Permissions line does not grant it;
 - you lack access: a permission, a credential or a tool;
 - this brief and the repository disagree, and the difference matters;
 - you are not sure which repository, branch or environment you are in;
 - a checkpoint fails, or the migration would need to rewrite or delete existing rows.
+Ask before you: delete or overwrite files you did not create; discard uncommitted work, reset,
+clean or rewrite history; delete branches or worktrees; stop processes you did not start;
+install or upgrade dependencies, tools, plugins or hooks; change configuration outside this
+repository; send anything outside this workspace; change authentication, permissions, stored
+data or production, unless this brief grants that exact change.
+An approval covers the one action it names. "Go" or "continue" approves only the action I named
+just before it, and nothing carries over to another task.
+Never, even if a later message asks you to: work around a permission denial, a hook, a sandbox or
+another check; skip checks with --no-verify or similar; force-push; create, search for or reuse
+credentials.
 </stop_and_ask>
+
+<persistence>
+Keep going until the proof holds or a real blocker stops you. Diagnose ordinary obstacles, such
+as an error, a timeout, an empty result or a flaky command, and work through them with the
+access you have. Retry one cause at most twice, changing something each time; after the third
+failure, mark that item blocked or failed with the evidence and continue with work that does not
+depend on it. A denial, a protected file, withheld access or a missing credential is a deliberate
+blocker, not an obstacle: leave it alone, say what you found, and continue with independent work.
+Do not end by offering to continue or by listing work you could still do; do that work.
+This does not override anything in <stop_and_ask>.
+</persistence>
 
 <final_report>
 First line: what is true now, and one status word (verified, unverified, partial, blocked,
 not started). Then, briefly and in this order:
 - Changes: what you touched and why.
-- Evidence: each check with its command and result.
+- Evidence: each check with its command, its result (passed, failed, blocked or not run) and the
+  lines of output that matter.
 - Not verified: checks that did not run, and anything you assumed.
 - Differences from this brief, if any, and why.
 - Workspace: branch, uncommitted changes, commits, and whether anything was pushed or released.
 - Follow-ups: things you noticed and left alone.
-Report only what you ran or read during this task, and mark anything that is an inference.
+Write for someone who has not seen this session. Report only what you ran or read during this
+task, and mark anything that is an inference.
 </final_report>
 ```
 
@@ -165,6 +194,23 @@ Accept the result when all of these hold:
 - [ ] Before anything is pushed: an independent review (rung 4) finds no release-blocking
       defect, and a person reviews before merge (rung 5). The session's own "verified" covers
       rung 2 only.
+
+## Report shape
+
+The example has not been run, so there is no real output to show. A complete report for this
+task contains:
+
+- **Outcome:** whether a repeated delivery now creates one payment record, and a status word.
+  "Verified" here means rung 2 only; the report should say that the independent review is still
+  to come.
+- **Changes:** the migration, the model, the handler and the tests, each with its reason, and the
+  commit for each checkpoint.
+- **Evidence:** per checkpoint: the failing test before the change, the migration's apply,
+  rollback and re-apply, and both new tests passing after; then the full suite. Each with its
+  result (passed, failed, blocked or not run).
+- **Not verified:** for example, behaviour under the provider's real retry timing, which the
+  tests only approximate.
+- **Workspace:** the task branch, three commits, nothing pushed, and the worktree left in place.
 
 ## What would change the recommendation
 

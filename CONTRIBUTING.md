@@ -44,9 +44,13 @@ npx --yes markdownlint-cli2@0.24.0
 
 - A template has one fenced `text` block to copy, with `{{placeholders}}`, and a short notes
   section. Add it to `PARTS` in `scripts/build.py` and to `templates/README.md`.
-- An example has the five sections the checker requires (Situation, Configuration, Prompt,
-  Validation criteria, What would change the recommendation), names the templates it
-  uses, and leaves no placeholder unfilled.
+- An example has the six sections the checker requires (Situation, Configuration, Prompt,
+  Validation criteria, Report shape, What would change the recommendation), names the
+  templates it uses, and leaves no placeholder unfilled. A prompt built from the execution
+  prompt or the gated change keeps every fixed sentence in `<stop_and_ask>` and
+  `<persistence>`.
+- Examples are illustrative. Do not present output as observed unless the example was actually
+  run, and then say where and when.
 
 ## Licensing of contributions
 

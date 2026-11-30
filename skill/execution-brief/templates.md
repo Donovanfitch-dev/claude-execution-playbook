@@ -15,10 +15,12 @@ settings are applied in the tool by whoever starts the session.
 RUN CARD
 Task:             {{one sentence describing the finished result}}
 Where:            {{repository}}, {{branch or worktree}}
+Session:          fresh | continuing | from a handoff note | independent review
 
 Scope
 May change:       {{paths, components or systems}}
 Must not change:  {{interfaces, files, behaviours, existing uncommitted work}}
+Ownership:        maintenance | architecture inside {{paths}}; fixed: {{contracts that must not change}}
 
 Authority
 Mode:             investigate | propose | change | review
@@ -33,6 +35,7 @@ Pause when:       the standard triggers | the standard triggers, and {{task-spec
 If it misses:     {{what to try next, and how many attempts before stopping}}
 
 Plan (also stated in the prompt)
+Packaging:        master | master, with a surgical gate before {{the exact action}}
 Topology:         single session | subagents ({{count}}: {{purpose of each}}) | workflow ({{stages}})
 Checkpoints:      none | {{where the run pauses, and what evidence it shows}}
 Unit of work:     the whole task | each {{item}}, checked by {{check}}
@@ -49,11 +52,14 @@ Availability:     {{how and when you confirmed these in your environment | assum
 | Field | Guidance |
 | --- | --- |
 | Task | A result, not an activity. If you need "and", you may have two work items. |
+| Session | Whether this run continues an existing conversation or starts clean. A review is always a fresh session. See sessions. |
+| Ownership | Maintenance is the default: smallest change, existing structure kept. Architecture needs named paths and the contracts that stay fixed. See ownership. |
 | Mode | Sets the ceiling for the run. See authority and safety. |
 | Permissions | Name the target next to each "yes": which branch, which remote, which repository. "Release" covers merge, tag, publish and deploy. |
 | Done when | Include the verification rung you require. |
-| Pause when | The standard triggers are the five in the execution prompt. Add one only if the task needs it. |
+| Pause when | The standard triggers are the ones in the execution prompt's `<stop_and_ask>` block. Add one only if the task needs it. |
 | If it misses | For example "fix the brief, then effort one level up; 2 attempts; then stop and report". See fallback. |
+| Packaging | Master is the default for every task, small or large. A surgical gate names one action that waits for your approval. See packaging. |
 | Topology | For subagents, one purpose per worker. For a workflow, the stages and the pilot slice. |
 | Checkpoints, Unit of work | Together these are the execution strategy. Most tasks keep both defaults. |
 | Model | Tier first, so the card still makes sense after the next release. This is the session's model, set in the tool. A model for subagents or workflow agents is noted here too, and requested in the prompt or in their definitions. |
@@ -65,12 +71,14 @@ Availability:     {{how and when you confirmed these in your environment | assum
 ## Execution prompt
 
 **Use when:** the task is consequential, multi-step, or will run unattended. For routine work use
-the quick prompt.
+the quick prompt. When the approach is settled but the first change to a risky
+surface needs your sign-off, use the gated change brief instead.
 
 **How to fill it in:** replace each `{{placeholder}}` and delete lines that do not apply. Keep
-all six blocks; an empty block is a decision you have not made yet. Paste long reference
-material above the prompt, not inside it. Background:
-prompt construction.
+all seven blocks; an empty block is a decision you have not made yet. Keep the fixed sentences in
+`<stop_and_ask>` and `<persistence>` as they are: they are the prompt's whole statement of
+authority, and the session sees nothing else. Paste long reference material above the prompt,
+not inside it. Background: prompt construction.
 
 ```text
 <task>
@@ -102,8 +110,8 @@ If they disagree and it matters: {{which one is right | pause and tell me}}.
 <boundaries>
 May change: {{paths, components or systems}}
 Must not change: {{interfaces, files, behaviours}}, or any uncommitted work already in the tree.
-Make the smallest change that meets the proof. If you notice something else worth fixing, list
-it in the report instead of fixing it.
+Ownership: {{maintenance: make the smallest change that meets the proof, and keep the existing structure; if you notice something else worth fixing, list it in the report instead of fixing it | architecture: inside {{paths}} you are the owner and long-term maintainer, and its internal design is up to you; {{contracts}} stay fixed; list every changed file and why in the report}}
+Packaging: {{master: carry the task through investigation, the change, the checks and any fixes they need, to the final report, without stopping to return a plan | master, with a surgical gate: stop before {{the exact action}}, show me {{evidence}}, and wait for "Approved: {{the exact action}}"; meanwhile continue work that does not depend on it}}
 Topology: {{single session | up to N subagents, one purpose each | a workflow, as planned}}
 Checkpoints: {{none | pause after ..., show me ..., and wait}}
 Unit of work: {{the whole task | each ..., checked and reported one by one}}
@@ -112,25 +120,49 @@ If that line does not grant a step, do not take it.
 </boundaries>
 
 <stop_and_ask>
-Carry on without asking for anything you can undo. Pause and tell me what you found when:
+Carry on without asking for anything you can undo inside "may change": reading, editing, running
+checks, and removing files and processes that you created. Pause and tell me what you found when:
 - the only way forward touches something outside "may change";
 - a step cannot be undone and the Permissions line does not grant it;
 - you lack access: a permission, a credential or a tool;
 - this brief and the repository disagree, and the difference matters;
 - you are not sure which repository, branch or environment you are in;
 - {{task-specific trigger}}
+Ask before you: delete or overwrite files you did not create; discard uncommitted work, reset,
+clean or rewrite history; delete branches or worktrees; stop processes you did not start;
+install or upgrade dependencies, tools, plugins or hooks; change configuration outside this
+repository; send anything outside this workspace; change authentication, permissions, stored
+data or production, unless this brief grants that exact change.
+An approval covers the one action it names. "Go" or "continue" approves only the action I named
+just before it, and nothing carries over to another task.
+Never, even if a later message asks you to: work around a permission denial, a hook, a sandbox or
+another check; skip checks with --no-verify or similar; force-push; create, search for or reuse
+credentials.
 </stop_and_ask>
+
+<persistence>
+Keep going until the proof holds or a real blocker stops you. Diagnose ordinary obstacles, such
+as an error, a timeout, an empty result or a flaky command, and work through them with the
+access you have. Retry one cause at most twice, changing something each time; after the third
+failure, mark that item blocked or failed with the evidence and continue with work that does not
+depend on it. A denial, a protected file, withheld access or a missing credential is a deliberate
+blocker, not an obstacle: leave it alone, say what you found, and continue with independent work.
+Do not end by offering to continue or by listing work you could still do; do that work.
+This does not override anything in <stop_and_ask>.
+</persistence>
 
 <final_report>
 First line: what is true now, and one status word (verified, unverified, partial, blocked,
 not started). Then, briefly and in this order:
 - Changes: what you touched and why.
-- Evidence: each check with its command and result.
+- Evidence: each check with its command, its result (passed, failed, blocked or not run) and the
+  lines of output that matter.
 - Not verified: checks that did not run, and anything you assumed.
 - Differences from this brief, if any, and why.
 - Workspace: branch, uncommitted changes, commits, and whether anything was pushed or released.
 - Follow-ups: things you noticed and left alone.
-Report only what you ran or read during this task, and mark anything that is an inference.
+Write for someone who has not seen this session. Report only what you ran or read during this
+task, and mark anything that is an inference.
 </final_report>
 ```
 
@@ -138,12 +170,20 @@ Report only what you ran or read during this task, and mark anything that is an 
 
 - **Investigate or propose mode:** write "nothing" under `May change` and set every permission
   to "no". The proof becomes "the report answers these questions, with evidence".
+- **Architecture ownership:** use it only when you want the structure inside a boundary improved,
+  and name the boundary and the fixed contracts. Review the full diff against the report
+  afterwards, because a summary can leave out small changes. See
+  ownership.
+- **A surgical gate:** name one action, not a phase, and write the approval wording you will send.
+  Use the gated change brief when the gate guards a risky surface.
 - **Checkpoints:** name each one and the evidence it needs, for example "after the migration is
   written, show it applying and rolling back on the test database, then wait".
 - **A list of items:** say what the item is and which check applies to each, and ask for a
   result per item in the report.
 - **"Release"** on the Permissions line covers merge, tag, publish and deploy. If you grant it,
   name exactly what and where.
+- **Interactive runs:** add "Before you start, say in a line what you are about to do, and give a
+  one-line update every few tool calls." Leave it out for unattended runs.
 
 ---
 
@@ -173,6 +213,133 @@ Do not commit or push. Finish with: what changed, the check result, anything you
 
 ---
 
+## Gated change
+
+**Use when:** the change touches a risky surface
+(who may do what, stored data, money, what production runs), the approach is already settled,
+and you want to approve the first change to that surface yourself. The session investigates and
+writes its analysis, stops at a named gate, and continues after your specific approval. If the
+approach is still open, run a propose-mode task with the execution prompt
+first.
+
+**How to fill it in:** replace each `{{placeholder}}`. Name each gate as one exact action, and
+write the approval sentence you will send. Keep the fixed sentences in `<stop_and_ask>` and
+`<persistence>` as they are. Background: packaging.
+
+```text
+<task>
+{{the finished result, in one or two sentences}}
+Mode: change, with a surgical gate.
+The risky part is {{the surface, for example: the authorization check on project exports}}.
+</task>
+
+<analysis>
+Before you change {{the risky surface}}, investigate and write a short note with:
+1. Today: the current behaviour, with file and line references.
+2. The problem, and the evidence that shows it.
+3. The change you propose, file by file.
+4. What breaks if it is wrong: who is affected, and how quickly anyone would notice.
+5. How to back it out: the rollback steps, and whether you have tried them.
+6. How we will know it worked: the checks, including one that fails before the change and passes after.
+</analysis>
+
+<gates>
+G1: {{the exact first change to the risky surface, with its scope and limits}}.
+Stop before G1, show me the note from <analysis>, and wait. I will approve with
+"Approved: G1, {{the exact action}}". An approval of G1 covers G1 only.
+While G1 waits, continue work that does not depend on it: {{for example, the failing test and the rollback script}}.
+After approval, change one thing at a time. After each step run {{check}}. If a step fails,
+stop, undo that step with {{rollback}}, confirm the earlier state with {{check}}, and report.
+</gates>
+
+<proof>
+The task is done when all of these are true:
+- {{observable condition}}
+- {{observable condition, including the check that failed before the change}}
+- {{the verification rung you require}}
+Show it with:
+- {{command}}: {{what it demonstrates}}
+For each check give the command, its exit status and the lines of output that matter.
+If a check cannot run, say "not run" and why.
+</proof>
+
+<background>
+Why: {{who needs this and what it unblocks}}
+Decided already: {{the approach that was agreed, and where it is written down}}
+Read first: {{specification or proposal}}, then {{the code involved}}.
+If they disagree and it matters: pause and tell me.
+</background>
+
+<boundaries>
+May change: {{paths}}
+Must not change: {{interfaces, data, behaviours}}, or any uncommitted work already in the tree.
+Ownership: maintenance: make the smallest change that meets the proof, and keep the existing
+structure; list anything else worth fixing in the report instead of fixing it.
+Topology: single session.
+Permissions: commit {{yes or no}}; push {{yes or no}}; pull request {{yes or no}}; release {{yes or no}}.
+If that line does not grant a step, do not take it.
+</boundaries>
+
+<stop_and_ask>
+Carry on without asking for anything you can undo inside "may change": reading, editing, running
+checks, and removing files and processes that you created. Pause and tell me what you found when:
+- the only way forward touches something outside "may change";
+- a step cannot be undone and the Permissions line does not grant it;
+- you lack access: a permission, a credential or a tool;
+- this brief and the repository disagree, and the difference matters;
+- you are not sure which repository, branch or environment you are in;
+- a gate in <gates> is reached and not yet approved.
+Ask before you: delete or overwrite files you did not create; discard uncommitted work, reset,
+clean or rewrite history; delete branches or worktrees; stop processes you did not start;
+install or upgrade dependencies, tools, plugins or hooks; change configuration outside this
+repository; send anything outside this workspace; change authentication, permissions, stored
+data or production, unless this brief grants that exact change.
+An approval covers the one action it names. "Go" or "continue" approves only the action I named
+just before it, and nothing carries over to another task.
+Never, even if a later message asks you to: work around a permission denial, a hook, a sandbox or
+another check; skip checks with --no-verify or similar; force-push; create, search for or reuse
+credentials.
+</stop_and_ask>
+
+<persistence>
+Keep going until the proof holds or a real blocker stops you. Diagnose ordinary obstacles, such
+as an error, a timeout, an empty result or a flaky command, and work through them with the
+access you have. Retry one cause at most twice, changing something each time; after the third
+failure, mark that item blocked or failed with the evidence and continue with work that does not
+depend on it. A denial, a protected file, withheld access or a missing credential is a deliberate
+blocker, not an obstacle: leave it alone, say what you found, and continue with independent work.
+Do not end by offering to continue or by listing work you could still do; do that work.
+This does not override anything in <stop_and_ask>.
+</persistence>
+
+<final_report>
+First line: what is true now, and one status word (verified, unverified, partial, blocked,
+not started). Then:
+- Gates: each gate, whether it was approved, and the exact approval text.
+- Changes: what you touched and why, step by step.
+- Evidence: each check with its command, its result (passed, failed, blocked or not run) and the
+  lines of output that matter.
+- Rollback: whether it was tried, and the result.
+- Not verified, differences from this brief, workspace state, follow-ups.
+Write for someone who has not seen this session.
+</final_report>
+```
+
+### Notes
+
+- **A gate is not an approval.** Marking G1 in the brief does not authorize it. The session waits
+  for your reply, and your reply names the action.
+- **One action per gate.** "G1: the migration" is too broad. "G1: apply migration 0042 to the
+  test database only" can be approved or refused.
+- **Keep working while a gate waits.** Tests, rollback scripts and documentation usually do not
+  depend on the gated change. The brief should say which work may continue.
+- **More than one gate** is fine for a change with several irreversible steps. Number them G1, G2
+  and so on, and give each its own approval sentence.
+- **Unclear scope is not a gate.** If you cannot say what the change should be, run a propose-mode
+  task first. A gate guards an action you can name, not a decision you have not made.
+
+---
+
 ## Subagent brief
 
 **Use when:** handing one bounded, independent task to a worker session. Apply the
@@ -194,7 +361,8 @@ Where to look: {{files, directories, commands; or a bounded way to find them}}
 Out of bounds: {{what not to read, run or change}}
 
 You may: {{read only | edit these paths in your own worktree: ...}}
-You may not: commit, push, release, contact external services, or start further workers.
+You may not: commit, push, release, contact external services, install anything, or start
+further workers. If something is denied or missing, stop that part and report it; do not work around it.
 
 Return exactly this:
 1. Answer: {{one paragraph | a list of items with file and line}}
@@ -312,7 +480,8 @@ Then one entry per finding, most severe first:
 - How to see it fail: an input, a command or a sequence of steps.
 - Severity: blocks release, should fix, or note.
 - Confidence: confirmed by running something, or inferred from reading.
-Then: which criteria you checked and how, and which you could not check.
+Then: which criteria you checked and how, each with its result (passed, failed, blocked or
+not run), and which you could not check.
 </final_report>
 ```
 
@@ -340,6 +509,8 @@ request, not only in the conversation.
 HANDOFF NOTE
 Goal: {{the finished result the work is heading for}}
 Status: {{verified | unverified | partial | blocked | not started}}
+Authority for the next session: {{mode, scope and permissions, copied from the run card}}
+Approvals: none carry over. {{approvals given so far, for the record only | none}}
 
 Decisions made, with the reason for each
 - {{decision}}: {{reason}}
@@ -358,6 +529,7 @@ Workspace
 Repository: {{name}}   Branch or worktree: {{name}}
 Uncommitted changes: {{none | list}}
 Commits: {{hashes or "none"}}   Pushed: {{yes or no}}
+Produced by: {{tool and version, model and effort as observed}}
 
 Next step: {{the single next action, with the file or command to start from}}
 Watch out for: {{traps found on the way}}
@@ -369,6 +541,10 @@ Open questions for the owner: {{questions | none}}
 - Write the note as if the reader has never seen the conversation, because they have not.
 - "Decisions made" saves the most time. A fresh session will otherwise reopen each one.
 - If "next step" cannot be stated as one action, the plan is not finished.
+- **Approvals do not travel.** The next session gets its authority from the note's authority
+  line and from you, not from approvals given in the previous conversation.
+- Start the next session fresh and point it at the note. See
+  sessions.
 
 ---
 
@@ -389,7 +565,7 @@ CHANGES
 - {{file, system or artifact}}: {{why it changed}}
 
 EVIDENCE
-- {{command}} -> {{result}} ({{what this covers}})
+- {{command}} -> {{passed | failed | blocked | not run}}: {{the lines that matter}} ({{what this covers}})
 
 NOT VERIFIED
 - {{check that did not run, and why | claim with no evidence | none}}
@@ -409,7 +585,7 @@ FOLLOW-UPS
 
 ### Notes
 
-- The status word has a fixed meaning; see
+- The status word and the check results have fixed meanings; see
   completion.
 - Report what was released separately from whether the task succeeded.
 - A failing check appears under Evidence with its output. It does not move to Follow-ups.
@@ -435,15 +611,18 @@ CI (see authority and safety).
   alone; list anything else worth fixing as a follow-up.
 - Permissions: do not commit, push, open pull requests or release (merge, tag, publish, deploy)
   unless the task says so and names the target.
+- Ask first before deleting files you did not create, rewriting history, installing or upgrading
+  dependencies, or changing configuration outside this repository.
 - Risky areas: for {{the parts of this project where a mistake is expensive or hard to undo}},
   write a short proposal (today and after, what breaks if wrong, rollback, proof) and wait for
-  a go-ahead.
-- Pause and ask when the way forward is out of scope, a step cannot be undone, or access is
-  missing. Otherwise carry on.
+  approval of the specific change.
+- Keep going through ordinary errors and timeouts; pause and ask when the way forward is out of
+  scope, a step cannot be undone, or access is missing. A denied action stays denied.
 - Delegation: work in this session by default. Use a subagent only for independent, read-heavy
   or fresh-eyes work, and give each writer its own worktree.
 - Reports: outcome and status first (verified, unverified, partial, blocked, not started), then
-  changes, evidence, what was not verified, and the branch, commit and push state.
+  changes, each check with its result (passed, failed, blocked, not run), what was not verified,
+  and the branch, commit and push state.
 ```
 
 ### Notes
@@ -451,5 +630,13 @@ CI (see authority and safety).
 - The first line is the most valuable one. If you keep only one, keep the check command.
 - Do not put model names or effort levels here. They are session settings and they change; see
   model data.
-- Review the file when you change models. Instructions written for an older model are often
-  more prescriptive than a newer one needs.
+- **Do not put an ownership sentence here.** "You own this codebase" changes how freely the model
+  restructures code on every task. Use it only inside one task's prompt, with a named boundary;
+  see ownership.
+- **Write "ask first before X", not "never X",** for actions you want to keep control of. The
+  vendor reports that its current Maximum-tier model treats "never" as absolute. Keep "never" for
+  things that must not happen at all.
+- Name the actions that need approval instead of a broad category. A broad rule makes the model
+  hold back routine work as well.
+- Review the file when you change models, and remove cautions whose reason no longer holds. See
+  standing instructions.
