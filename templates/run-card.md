@@ -40,6 +40,7 @@ Session settings (applied in the tool)
 Model:            {{tier}} ({{model as your environment names it}})
 Effort:           {{level}}
 Speed:            standard | fast
+Enforcement:      {{permission mode}}; rules: {{deny and ask rules added for this task | project settings unchanged}}; hooks: {{hooks that enforce part of the brief | none}}; sandbox: {{on | off}}
 Availability:     {{how and when you confirmed these in your environment | assumed}}
 ```
 
@@ -60,4 +61,5 @@ Availability:     {{how and when you confirmed these in your environment | assum
 | Checkpoints, Unit of work | Together these are the [execution strategy](../docs/02-topology-and-strategy.md#execution-strategy). Most tasks keep both defaults. |
 | Model | Tier first, so the card still makes sense after the next release. This is the session's model, set in the tool. A model for subagents or workflow agents is noted here too, and requested in the prompt or in their definitions. |
 | Effort | Set it explicitly even when it equals the default. |
+| Enforcement | What the tool will actually enforce for this run: the [permission mode](../docs/04-authority-and-safety.md#enforcement-in-claude-code) the session runs in, any deny or ask rules added for the task, hooks, and whether the Bash sandbox is on. It does not grant anything: the Permissions line and the brief do. Choose Manual (`default`) rather than `auto` when the brief reserves an action for a person, and never `bypassPermissions` outside an isolated container or VM. |
 | Availability | For example "`/model` and `/effort status` in this session, today". "Assumed" is an honest answer and a flag. |

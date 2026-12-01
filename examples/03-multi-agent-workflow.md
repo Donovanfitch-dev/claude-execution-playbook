@@ -57,6 +57,7 @@ Session settings (applied in the tool)
 Model:            Advanced (Claude Opus 5.5) for the orchestrating session; Everyday (Claude Sonnet 5.5, alias sonnet) for worker agents
 Effort:           medium for both
 Speed:            standard
+Enforcement:      acceptEdits; rules: deny Bash(git push *); hooks: none; sandbox: on
 Availability:     /model and /effort status at session start, 2026-11-10; worker model read in the workflow script before approving the run
 ```
 
@@ -195,8 +196,9 @@ access you have. Retry one cause at most twice, changing something each time; af
 failure, mark that item blocked or failed with the evidence and continue with work that does not
 depend on it. A denial, a protected file, withheld access or a missing credential is a deliberate
 blocker, not an obstacle: leave it alone, say what you found, and continue with independent work.
-Do not end by offering to continue or by listing work you could still do; do that work.
-This does not override anything in <stop_and_ask>.
+Do not end by offering to continue or by listing authorized work you could still do; do that
+work. This applies only to work this brief authorizes: it does not override <boundaries>, the
+Ownership line or <stop_and_ask>. Work outside them goes in the report, not into the change.
 </persistence>
 
 <final_report>

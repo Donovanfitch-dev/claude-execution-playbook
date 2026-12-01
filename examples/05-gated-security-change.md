@@ -54,6 +54,7 @@ Session settings (applied in the tool)
 Model:            Advanced (Claude Opus 5.5)
 Effort:           high
 Speed:            standard
+Enforcement:      default (Manual), not auto: G1 is reserved for a person; rules: deny Bash(git push *); hooks: none; sandbox: on
 Availability:     /model and /effort status at session start, 2026-11-30
 ```
 
@@ -70,6 +71,9 @@ Availability:     /model and /effort status at session start, 2026-11-30
 - **Maintenance ownership.** The helper is shared and security-relevant. Restructuring it is
   out of scope however tempting.
 - **Commit only.** One local commit per step keeps the rollback simple: revert the commit.
+- **Manual mode, not auto.** In auto mode a classifier could approve the edit to
+  `require_export_access` without the team lead seeing it. The gate is a person's decision, so
+  the session runs in Manual mode, and a deny rule on `git push` backs up "push no".
 
 ## Prompt
 
@@ -166,8 +170,9 @@ access you have. Retry one cause at most twice, changing something each time; af
 failure, mark that item blocked or failed with the evidence and continue with work that does not
 depend on it. A denial, a protected file, withheld access or a missing credential is a deliberate
 blocker, not an obstacle: leave it alone, say what you found, and continue with independent work.
-Do not end by offering to continue or by listing work you could still do; do that work.
-This does not override anything in <stop_and_ask>.
+Do not end by offering to continue or by listing authorized work you could still do; do that
+work. This applies only to work this brief authorizes: it does not override <boundaries>, the
+Ownership line or <stop_and_ask>. Work outside them goes in the report, not into the change.
 </persistence>
 
 <final_report>

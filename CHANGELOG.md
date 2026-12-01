@@ -6,7 +6,7 @@ All notable changes to this project are recorded here. The format follows
 of a template field or a tier, a minor version adds guidance or templates, and a patch version
 corrects text or refreshes the model data.
 
-## [1.1.0] - 2026-11-30
+## [1.1.0] - 2026-12-01
 
 Execution behaviour: how much one brief carries, how freely a session may restructure code, what
 may proceed without asking, and when a session should keep going or stop. All additions; no
@@ -37,8 +37,20 @@ existing template field or tier changes meaning.
   continued from a handoff note. Every example now has a "Report shape" section.
 - Model data: notes from Anthropic's prompting guide for the current Maximum-tier model, with
   the figures the new chapters rely on.
-- Checker: the authority templates, and every example prompt built from them, must keep their
-  fixed sentences (`safety` check); examples must have a "Report shape" section.
+- **Enforcement in Claude Code** (chapter 04): how permission modes, permission rules, hooks,
+  the Bash sandbox and managed settings relate to the six classes of action and to the brief;
+  a permitted call is not an authorized action, and approval does not override enforcement.
+  The run card has an `Enforcement` line, and the model data lists the permission facts used.
+- Licensing map: `LICENSE` and `LICENSE-TEMPLATES` list every file category, and the skill
+  folder and skill archive carry their own license notice (`skill/execution-brief/LICENSE.md`).
+- Checker: every fenced block is checked as a prompt (complete authority blocks with their fixed
+  sentences, pause-only additions to `<stop_and_ask>`, a closed release-permission field that
+  matches the run card); prose must not permit a prohibited action; credential formats,
+  encoded credentials, private paths and model names in any letter case are rejected in every
+  text file, the checker included. Examples must have a "Report shape" section, and each prompt
+  must follow a template the example names.
+- Regression fixtures (`tests/test_regression.py`): deliberate weakenings that must be detected,
+  and legitimate changes that must pass.
 
 ### Changed
 
@@ -48,7 +60,13 @@ existing template field or tier changes meaning.
 - The handoff note records the authority for the next session and states that approvals do not
   carry over. The completion report, review brief, subagent brief and CLAUDE.md snippet were
   updated to match.
-- Model data re-verified against Anthropic's documentation on 2026-11-30. No table value changed.
+- `<persistence>` now says that it applies only to work the brief authorizes, and does not
+  override `<boundaries>`, the Ownership line or `<stop_and_ask>`; other work goes in the report.
+- Release assets are built from the committed tree of `HEAD` with `git archive`, never from the
+  working tree, and the repository archive records its source commit.
+- Model data re-verified against Anthropic's documentation on 2026-11-30, and the fast mode and
+  permission pages again on 2026-12-01. Fast mode's research preview is now named precisely
+  (Claude Opus 5, on the Claude API).
 
 ## [1.0.0] - 2026-11-10
 

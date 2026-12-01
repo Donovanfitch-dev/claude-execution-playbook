@@ -11,11 +11,14 @@ the draft can be prepared by anyone, and the draft is published only by the main
 | --- | --- |
 | `claude-execution-playbook-vX.Y.Z.md` | The single-file edition |
 | `claude-execution-playbook-vX.Y.Z.zip` | The repository at that version: single file, modular documents, templates, examples, skill, scripts and licenses |
-| `claude-execution-playbook-skill-vX.Y.Z.zip` | The skill folder only, to unzip into `~/.claude/skills/` |
+| `claude-execution-playbook-skill-vX.Y.Z.zip` | The skill folder only, with its license notice, to unzip into `~/.claude/skills/` |
 | `SHA256SUMS.txt` | Checksums for the three files above |
 
-The archives are reproducible: the same commit produces the same bytes. CI builds them on every
-push, verifies the checksums and uploads them as a workflow artifact.
+`--package` builds from the committed tree of `HEAD`, exported with `git archive`, never from the
+working tree, and refuses to run while tracked files have uncommitted changes. It prints the
+source commit and records it as `SOURCE_COMMIT` inside the repository archive. The archives are
+reproducible: the same commit produces the same bytes. CI builds them on every push, verifies the
+checksums and uploads them as a workflow artifact.
 
 ## Checklist
 
@@ -31,12 +34,15 @@ push, verifies the checksums and uploads them as a workflow artifact.
    ```
 
 4. Commit, push, and wait for CI to pass on that commit.
-5. Build the assets from a clean checkout of the commit:
+5. Build the assets from that commit, and confirm the printed source commit is the one CI passed
+   on:
 
    ```bash
    python3 scripts/build.py --package
    (cd dist/release && shasum -a 256 --check SHA256SUMS.txt)
    ```
+
+   Compare `SHA256SUMS.txt` with the one in the CI workflow artifact for the same commit.
 
 6. Write the release notes from the changelog entry for the version, in a file outside the
    repository, and create the release as a **draft** that tags the commit CI passed on:

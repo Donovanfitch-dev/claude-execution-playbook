@@ -52,6 +52,7 @@ Session settings (applied in the tool)
 Model:            Advanced (Claude Opus 5.5)
 Effort:           high
 Speed:            standard
+Enforcement:      plan; rules: project settings unchanged; hooks: none; sandbox: on
 Availability:     /model and /effort status at session start, 2026-11-10
 ```
 

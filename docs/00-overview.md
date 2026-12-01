@@ -43,7 +43,10 @@ These go into the prompt, because the model has to act on them.
 
 [Prompt construction](03-prompt-construction.md) turns the plan and the boundaries into a
 prompt, and [Workspace isolation](05-workspace-isolation.md) covers the Git state the session
-runs in.
+runs in. Claude Code's permission mode, permission rules, hooks and sandbox enforce part of the
+Authority boundary; the run card records them on its `Enforcement` line, and
+[enforcement in Claude Code](04-authority-and-safety.md#enforcement-in-claude-code) explains what
+they do and do not cover.
 
 ## Choosing a configuration by task
 

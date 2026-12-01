@@ -1,6 +1,12 @@
 """Unit tests for the build helpers. Run: python3 -m unittest discover -s tests"""
+import hashlib
+import os
+import shutil
+import subprocess
 import sys
+import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
@@ -110,7 +116,8 @@ class TemplateTests(unittest.TestCase):
             labels,
             ["Task", "Where", "Session", "May change", "Must not change", "Ownership", "Mode",
              "Permissions", "Done when", "Checks", "Pause when", "If it misses", "Packaging",
-             "Topology", "Checkpoints", "Unit of work", "Model", "Effort", "Speed", "Availability"],
+             "Topology", "Checkpoints", "Unit of work", "Model", "Effort", "Speed", "Enforcement",
+             "Availability"],
         )
 
 
@@ -130,6 +137,92 @@ class SafetyTests(unittest.TestCase):
     def test_line_breaks_do_not_matter(self):
         lines = ["An approval covers", "the one action it names."]
         self.assertNotIn("An approval covers the one action it names.", check.missing_clauses(lines))
+
+
+class AuthorityRuleTests(unittest.TestCase):
+    def mention(self, sentence):
+        return next(check.prohibited_mentions(sentence))[1].start()
+
+    def test_restriction_before_the_action(self):
+        sentence = "Never force-push to a shared branch."
+        self.assertTrue(check.restricted(sentence, self.mention(sentence)))
+
+    def test_grant_between_restriction_and_action(self):
+        sentence = "Never print logs; you may force-push when tests are slow."
+        self.assertFalse(check.restricted(sentence, self.mention(sentence)))
+
+    def test_restriction_after_the_action_does_not_count(self):
+        sentence = "Always use --yolo so the run never stops."
+        self.assertFalse(check.restricted(sentence, self.mention(sentence)))
+
+    def test_encoded_credential_is_found(self):
+        import base64
+        token = base64.b64encode(("AKIA" + "Q3EGRPLX7NB2KJ5D").encode()).decode()
+        self.assertEqual(check.decoded_secret(token), "AWS access key ID")
+        self.assertIsNone(check.decoded_secret("ThisIsAnOrdinaryIdentifierName"))
+
+    def test_unused_exception_is_reported(self):
+        saved = list(check.AUTHORITY_EXCEPTIONS)
+        try:
+            check.AUTHORITY_EXCEPTIONS[:] = [("docs/x.md", "no such sentence", "test")]
+            report = check.Report()
+            check.Exceptions().report_unused(report)
+            self.assertEqual(len(report.errors), 1)
+        finally:
+            check.AUTHORITY_EXCEPTIONS[:] = saved
+
+
+class PackageTests(unittest.TestCase):
+    """Release assets come from the committed tree, and the same commit gives the same bytes."""
+
+    def run_in(self, cwd, *args):
+        env = {
+            "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+            "GIT_CONFIG_GLOBAL": os.devnull,
+            "GIT_CONFIG_SYSTEM": os.devnull,
+            "PYTHONDONTWRITEBYTECODE": "1",
+        }
+        return subprocess.run(args, cwd=cwd, capture_output=True, text=True, env=env)
+
+    def assets(self, repo):
+        release = repo / "dist" / "release"
+        return {path.name: path.read_bytes() for path in sorted(release.iterdir())}
+
+    def test_package_from_commit(self):
+        root = Path(__file__).resolve().parent.parent
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            shutil.copytree(root, repo, ignore=shutil.ignore_patterns(
+                ".git", "release", "__pycache__", "node_modules"))
+            self.run_in(repo, "git", "init", "-q")
+            self.run_in(repo, "git", "add", "-A")
+            done = self.run_in(repo, "git", "-c", "user.name=Test", "-c", "user.email=test@example.com",
+                               "commit", "-q", "-m", "fixture")
+            self.assertEqual(done.returncode, 0, done.stderr)
+            commit = self.run_in(repo, "git", "rev-parse", "HEAD").stdout.strip()
+
+            first = self.run_in(repo, sys.executable, "scripts/build.py", "--package")
+            self.assertEqual(first.returncode, 0, first.stderr)
+            assets = self.assets(repo)
+            second = self.run_in(repo, sys.executable, "scripts/build.py", "--package")
+            self.assertEqual(second.returncode, 0, second.stderr)
+            self.assertEqual(assets, self.assets(repo))
+
+            for line in assets["SHA256SUMS.txt"].decode().splitlines():
+                digest, name = line.split("  ")
+                self.assertEqual(hashlib.sha256(assets[name]).hexdigest(), digest)
+            prefix = f"{build.NAME}-v{build.version()}"
+            with zipfile.ZipFile(repo / "dist" / "release" / f"{prefix}.zip") as archive:
+                self.assertEqual(archive.read(f"{prefix}/SOURCE_COMMIT").decode().strip(), commit)
+            skill = repo / "dist" / "release" / f"{build.NAME}-skill-v{build.version()}.zip"
+            with zipfile.ZipFile(skill) as archive:
+                self.assertIn("execution-brief/LICENSE.md", archive.namelist())
+
+            readme = repo / "README.md"
+            readme.write_text(readme.read_text() + "\nuncommitted\n")
+            dirty = self.run_in(repo, sys.executable, "scripts/build.py", "--package")
+            self.assertEqual(dirty.returncode, 1)
+            self.assertIn("uncommitted changes", dirty.stderr)
 
 
 if __name__ == "__main__":

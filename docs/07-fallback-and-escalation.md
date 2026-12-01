@@ -25,8 +25,10 @@ Two rules keep this honest:
   whether to continue while authorized work remains. It should do that work. Stopping early is
   right only when the rest depends on you or on a deliberate blocker.
 
-None of this overrides the pause triggers or the actions that need asking first. Text that makes
-a model persist also makes it ask less often, which is why the execution prompt places its
+None of this overrides the scope, the ownership line, the pause triggers or the actions that need
+asking first. Persistence covers the remaining authorized work inside the boundaries; anything
+else a run notices, however worth fixing, goes in the report as a follow-up. Text that makes a
+model persist also makes it ask less often, which is why the execution prompt places its
 `<persistence>` block directly after `<stop_and_ask>`. The vendor's prompting guide for the
 current Maximum-tier model reports that its version of this text roughly halved the sessions
 that ended with work left undone, at a cost in output tokens; the figures are in

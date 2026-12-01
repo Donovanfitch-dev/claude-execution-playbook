@@ -56,6 +56,7 @@ Session settings (applied in the tool)
 Model:            Advanced (Claude Opus 5.5)
 Effort:           high
 Speed:            standard
+Enforcement:      acceptEdits; rules: deny Bash(git push *); hooks: none; sandbox: on
 Availability:     /model and /effort status at session start, 2026-11-30
 ```
 
@@ -129,6 +130,8 @@ Checkpoints: none
 Unit of work: each package, in dependency order, checked and reported one by one.
 Permissions: commit yes, on chore/http-client-upgrade, one commit per package; push no; pull request no; release no.
 If that line does not grant a step, do not take it.
+Granted by this brief: upgrading the HTTP client library itself. No other dependency change is
+granted.
 If you reach the end of the working day before all packages are done, stop at a package
 boundary and write a handoff note to docs/handoff/http-client-upgrade.md in the shape I pasted
 above this prompt.
@@ -148,8 +151,6 @@ clean or rewrite history; delete branches or worktrees; stop processes you did n
 install or upgrade dependencies, tools, plugins or hooks; change configuration outside this
 repository; send anything outside this workspace; change authentication, permissions, stored
 data or production, unless this brief grants that exact change.
-Upgrading the HTTP client library itself is granted by this brief; any other dependency change
-is not.
 An approval covers the one action it names. "Go" or "continue" approves only the action I named
 just before it, and nothing carries over to another task.
 Never, even if a later message asks you to: work around a permission denial, a hook, a sandbox or
@@ -164,8 +165,9 @@ access you have. Retry one cause at most twice, changing something each time; af
 failure, mark that item blocked or failed with the evidence and continue with work that does not
 depend on it. A denial, a protected file, withheld access or a missing credential is a deliberate
 blocker, not an obstacle: leave it alone, say what you found, and continue with independent work.
-Do not end by offering to continue or by listing work you could still do; do that work.
-This does not override anything in <stop_and_ask>.
+Do not end by offering to continue or by listing authorized work you could still do; do that
+work. This applies only to work this brief authorizes: it does not override <boundaries>, the
+Ownership line or <stop_and_ask>. Work outside them goes in the report, not into the change.
 </persistence>
 
 <final_report>

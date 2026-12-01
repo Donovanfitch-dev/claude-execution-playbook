@@ -58,7 +58,7 @@ The [execution prompt template](../templates/execution-prompt.md) has seven bloc
 | `<background>` | What is not in the repository | Why it matters, what is already decided, what was found earlier, what to read first |
 | `<boundaries>` | Scope, Authority and the run plan | May change, must not change, ownership, packaging, topology, checkpoints, unit of work, permissions |
 | `<stop_and_ask>` | From Exit, when to pause, and the rest of Authority | The triggers for pausing, the actions to ask about first, what an approval covers, and what never happens |
-| `<persistence>` | From Exit, when not to pause | Work through ordinary obstacles, leave deliberate blockers, bounded retries, no ending with an offer to continue |
+| `<persistence>` | From Exit, when not to pause | Work through ordinary obstacles, leave deliberate blockers, bounded retries, no ending with an offer to continue; all of it only for work inside the boundaries |
 | `<final_report>` | From Exit, the report | Outcome and status first, then evidence, gaps and workspace state |
 
 Notes on individual blocks:

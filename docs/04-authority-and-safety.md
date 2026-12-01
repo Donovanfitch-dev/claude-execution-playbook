@@ -151,14 +151,65 @@ The Claude Code [best practices](https://code.claude.com/docs/en/best-practices)
 directly: if something has to happen every time, make it a hook, a deny rule or a managed
 setting, because an instruction file is for guidelines and the model is allowed to decide a
 guideline does not apply. The mechanisms are documented under
-[permissions](https://code.claude.com/docs/en/permissions) and
-[hooks](https://code.claude.com/docs/en/hooks-guide).
+[permissions](https://code.claude.com/docs/en/permissions),
+[permission modes](https://code.claude.com/docs/en/permission-modes),
+[hooks](https://code.claude.com/docs/en/hooks-guide) and
+[sandboxing](https://code.claude.com/docs/en/sandboxing).
 
 | The rule is... | Put it in |
 | --- | --- |
 | A preference or convention | The prompt or the project instruction file |
 | A boundary for this task | The prompt's `<boundaries>` block |
 | Absolute | Tooling: permission rules, hooks, a sandbox, branch protection, CI |
+
+### Enforcement in Claude Code
+
+The brief states the authority the task owner intends. Claude Code's settings enforce the part of
+it that they are configured to enforce, and nothing more. The six classes above are this
+playbook's vocabulary, not Claude Code settings, and no permission mode corresponds to one class.
+
+| Control | What it decides, per the vendor documentation |
+| --- | --- |
+| Permission mode | The baseline for which tool calls run without a prompt. `default` (shown as Manual) asks before most edits, shell commands and network access; `acceptEdits` also approves file edits and common filesystem commands such as `mkdir`, `mv` and `rm` on paths inside the working directory; `plan` keeps the session to reading and planning; `auto` runs without routine prompts while a separate classifier model reviews actions and blocks the ones it judges risky; `dontAsk` denies anything that would prompt, so only pre-approved tools run; `bypassPermissions` turns off prompts and safety checks |
+| Permission rules | `allow`, `ask` and `deny` rules for tools, commands, paths and domains. They are evaluated deny first, then ask, then allow; a deny rule from any settings file blocks the call in every mode, including `bypassPermissions` |
+| Hooks | Commands that run at points in the session. A `PreToolUse` hook can block a tool call before the permission rules are evaluated; a hook's "allow" does not override a deny or ask rule |
+| Sandbox | An operating-system boundary on the files and network hosts that shell commands and their child processes can reach. It is off until you turn it on, and Claude's file tools, MCP servers and hooks run outside it |
+| Managed settings | Settings an administrator deploys that user and project settings cannot override, including turning off auto mode or `bypassPermissions` for an organization |
+
+Which mode a session starts in depends on the client, the version and your settings; the
+current defaults are in [model data](model-data.md#claude-code-permission-facts). Check the mode
+in the session before you rely on it, and write it on the run card's `Enforcement` line.
+
+How the controls line up with the six classes:
+
+| Class | What settings can do | What the brief still has to do |
+| --- | --- | --- |
+| 1. Look | Reads in the working directory run in every mode. Deny rules can keep files such as `.env` unread | Keep output bounded; keep secrets out of the conversation |
+| 2. Reversible work inside the scope | `acceptEdits` and `auto` let edits run anywhere in the working directory | Narrow it to "may change"; a mode cannot tell a scoped edit from an unscoped one. Use `Edit` deny rules where a path must not change |
+| 3. Outside the scope, lasting, risky or irreversible | Manual mode asks first. `ask` rules force a prompt for named commands in every mode (`dontAsk` denies them instead). In `auto`, the classifier blocks some of these by default, such as `git reset --hard` and destroying files that existed before the session | The "ask before" list, naming each action. In `acceptEdits`, `rm` inside the working directory runs without a prompt |
+| 4. Outside the workspace | The sandbox's network settings, and deny or ask rules on `WebFetch` and MCP tools. In `auto`, the classifier blocks sending sensitive data to external endpoints by default | Name channels and recipients; network access is not permission to send |
+| 5. Release | `ask` or `deny` rules on commands such as `git push` and `gh release`; branch protection and CI on the remote. In `auto`, the classifier blocks force push and production deploys by default | The Permissions line, each rung with its target |
+| 6. Never | Deny rules and hooks for the commands you name in them, and managed settings that turn off `bypassPermissions` | All of it, in words. No setting covers the whole class |
+
+Four rules follow from the table:
+
+- **A permitted call is not an authorized action.** A mode or an allow rule that lets a call run
+  without a prompt says nothing about whether the task owner wanted it. A `git push` that the
+  settings allow is still outside the task if the Permissions line says "push no".
+- **An automated reviewer is not the task owner.** Auto mode's classifier judges whether an action
+  looks risky. The vendor's permission modes page says it treats boundaries you state in the
+  conversation, such as "don't push", as a block signal, but that those boundaries are re-read
+  from the transcript and can be lost when the conversation is compacted; it recommends a deny
+  rule for a boundary that must last. Use auto mode only where the brief's "ask first" actions
+  may be decided that way, and not for a run with a surgical gate.
+- **Approval does not override enforcement.** If a deny rule, a hook or a managed setting blocks
+  an action, approving it in the conversation does not unblock it, and the session must not look
+  for another route. Changing the setting is a deliberate owner decision made outside the task.
+- **`bypassPermissions` turns off the checks, not the brief's boundaries.** The vendor's page
+  describes it, and the `--dangerously-skip-permissions` flag, as suitable only for an isolated
+  container, a VM or its sandbox runtime. Never use it to get a task past a prompt, a denial or a
+  gate. Deny rules, ask rules and a few
+  built-in checks still apply in that mode; everything else runs without a prompt.
 
 ## Untrusted content
 

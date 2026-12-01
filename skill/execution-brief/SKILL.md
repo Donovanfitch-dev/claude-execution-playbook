@@ -2,6 +2,7 @@
 name: execution-brief
 description: Drafts a run card and a copy-ready prompt for a coding task, using the Claude Execution Playbook. Use when the user asks to prepare, scope, brief or write a prompt for a task before running it, or asks which model, effort level or topology a task should use.
 argument-hint: [task description]
+license: MIT-0 for SKILL.md and templates.md; CC-BY-4.0 for quick-reference.md and model-data.md. See LICENSE.md.
 ---
 
 # Execution brief
@@ -41,13 +42,19 @@ when you fill in a template.
    each is "no". Make the done conditions checkable and name the commands. Keep every fixed
    sentence in `<stop_and_ask>` and `<persistence>` word for word; add task-specific triggers
    below them. Packaging is master and ownership is maintenance unless the user asks otherwise.
+   Fill in the run card's `Enforcement` line: the permission mode, and any deny or ask rules or
+   hooks that back up the brief. Choose Manual mode when the brief reserves an action for a
+   person.
 5. **Return the run card and the prompt**, each in its own fenced block so they can be copied,
    and the workflow plan as a third block when there is one. If you assumed something the user
    should confirm, add it underneath in a line or two.
 
 ## Limits
 
-- Draft only. Do not start the task, edit files, or change the session's model or effort.
+- Draft only. Do not start the task, edit files, or change the session's model, effort or
+  permission settings.
+- Do not suggest `bypassPermissions`, `--dangerously-skip-permissions` or broader permission
+  rules as a way to avoid prompts. Settings enforce the brief; they never widen it.
 - Default to a single session with no checkpoints. Recommend subagents or a workflow only when
   the work passes the independence test, and name the independent pieces.
 - Raise the tier or the effort level for hard reasoning or a weak check, and say which. Task

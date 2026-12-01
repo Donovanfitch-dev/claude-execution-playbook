@@ -114,7 +114,8 @@ report, and a note on what would change the recommendation.
 Model names, IDs, limits and prices change often, so they live in one file,
 [docs/model-data.md](docs/model-data.md), with a verification date and a link to the Anthropic
 page each fact came from. The chapters and templates use tier names instead, and a CI check
-fails if a versioned model name or a price appears anywhere else.
+fails if a versioned model name, in any letter case, or a price
+appears anywhere else.
 
 Treat that file as a snapshot. Before a decision depends on it, check the vendor page and your
 own environment; the [model selection guide](docs/01-model-selection.md#verify-before-you-depend-on-it)
@@ -122,17 +123,37 @@ shows how.
 
 ## Status and limits
 
-Checked on every push by CI:
+Checked on every push by CI, by `scripts/check.py` and the unit tests:
 
 - Internal links and heading anchors resolve.
 - Every template has a copy block. Every example is complete, has no unfilled placeholders, and
-  contains every run card field and every block of the structured templates it uses.
-- The templates that state a prompt's authority, and every example prompt built from them, keep
-  their fixed sentences about asking first, approvals, deliberate blockers and persistence. This
-  catches a dropped safeguard; it does not prove a prompt is safe.
-- Versioned model names and prices appear only in the model data file and the examples.
-- The single-file edition and the skill's reference files match their sources.
-- Markdown lint, and unit tests for the build script.
+  contains every run card field. Each prompt in an example follows the blocks of a template, and
+  the example names that template.
+- Every fenced block in every document is checked as a prompt. A prompt with an authority block
+  must have all three (`<boundaries>`, `<stop_and_ask>`, `<persistence>`) and every fixed
+  sentence, whatever the surrounding text says; it may add only pause triggers to
+  `<stop_and_ask>`, and may not change `<persistence>`. Its release-permission line is a closed
+  field: "no", or "yes" with a named target, never force or "any", production only behind a
+  gate, and the same decisions as the example's run card.
+- Prohibited actions (force-push, skipping checks, using or exposing credentials, bypassing
+  permission controls, unapproved production deploys, external messages, scope expansion,
+  overriding the brief) appear in prompts only in restricted form, and the prose never permits
+  or recommends them. Reviewed exceptions are listed in the checker and must keep matching.
+- No credential formats, plain or base64-encoded, no private or temporary paths, no unlisted
+  repository of this project's owner, and no personal email address appear in any text file,
+  the checker included.
+- Versioned model names, in any letter case, and prices appear only in the model data file and
+  the examples.
+- The single-file edition, the skill's reference files and its license notice match their
+  sources. Release assets build from the committed tree, and the same commit gives the same
+  bytes.
+- Regression fixtures: 26 deliberate weakenings of the templates, examples, skill, documents and
+  checker, each of which must be detected, and 7 legitimate changes, each of which must pass.
+- Markdown lint.
+
+These are checks of wording and structure. They catch the weakenings they were written for and
+close variants of them; they cannot read meaning, so they do not prove that a prompt is safe, and
+a determined rewording can pass them. Read the prompt.
 
 Checked by hand at release time: external links, and the model data against the vendor pages.
 
@@ -182,11 +203,11 @@ needs Node.js and network access.
 ```bash
 python3 scripts/build.py                  # regenerate dist/ and the skill reference files
 python3 scripts/build.py --check          # fail if a generated file is stale
-python3 scripts/check.py                  # links, templates, examples, volatile data, freshness
+python3 scripts/check.py                  # links, examples, prompts, authority, hygiene, model names
 python3 -m unittest discover -s tests     # unit tests for the build helpers
 npx --yes markdownlint-cli2@0.24.0        # Markdown lint
 python3 scripts/check.py --external       # also request every external URL
-python3 scripts/build.py --package        # write release assets to dist/release/
+python3 scripts/build.py --package        # release assets from the committed HEAD, to dist/release/
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for how to update the model data and
@@ -195,9 +216,13 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for how to update the model data and
 
 ## License
 
-- Text (documents, examples, README, single-file edition): [CC BY 4.0](LICENSE).
-- Templates, skill and scripts: [MIT No Attribution](LICENSE-TEMPLATES). Copy a template into
-  your own prompts without attribution.
+| Files | License |
+| --- | --- |
+| Text: `docs/`, `examples/`, this README, `CHANGELOG.md`, `CONTRIBUTING.md`, `RELEASING.md`, the reference copies of `docs/` in the skill folder, and the Reference and Examples parts of the single-file edition | [CC BY 4.0](LICENSE) |
+| Templates, skill and tooling: `templates/`, `SKILL.md` and the templates copy in the skill folder, the Templates part of the single-file edition, `scripts/`, `tests/`, `.github/` and the configuration files | [MIT No Attribution](LICENSE-TEMPLATES). Copy a template into your own prompts without attribution |
+
+The skill folder carries its own [license notice](skill/execution-brief/LICENSE.md), so a copy of
+the folder, or the skill archive, keeps its licenses.
 
 Short quotations from Anthropic's documentation are attributed where they appear. "Claude" and
 "Anthropic" are trademarks of Anthropic, PBC.

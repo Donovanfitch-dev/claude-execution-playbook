@@ -2,7 +2,13 @@ MIT No Attribution
 
 Copyright (c) 2026 Donovan Fitch
 
-Applies to: templates/, skill/, scripts/, tests/ and .github/
+Applies to: templates/; skill/execution-brief/SKILL.md and the copy of the
+templates generated into skill/execution-brief/templates.md; the Templates part
+of the single-file edition under dist/; scripts/, tests/ and .github/; and the
+configuration files VERSION, .gitignore and .markdownlint-cli2.jsonc.
+
+The reference copies of docs/ in skill/execution-brief/ (model-data.md and
+quick-reference.md) are text under CC BY 4.0, as described in LICENSE.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this
 software and associated documentation files (the "Software"), to deal in the Software

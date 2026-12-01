@@ -5,8 +5,8 @@ Corrections and improvements are welcome. Open an issue or a pull request.
 ## Ground rules
 
 - **Edit the sources, not the generated files.** `docs/`, `templates/` and `examples/` are the
-  source. `dist/claude-execution-playbook.md` and the three reference files next to
-  `skill/execution-brief/SKILL.md` are generated; run `python3 scripts/build.py` after a change
+  source. `dist/claude-execution-playbook.md` and the three reference files and the
+  `LICENSE.md` next to `skill/execution-brief/SKILL.md` are generated; run `python3 scripts/build.py` after a change
   and commit the result.
 - **Keep volatile facts in one place.** Model versions, model IDs, prices and product limits go
   in `docs/model-data.md`, each with a link to the vendor page it came from. Chapters and
@@ -48,7 +48,11 @@ npx --yes markdownlint-cli2@0.24.0
   Validation criteria, Report shape, What would change the recommendation), names the
   templates it uses, and leaves no placeholder unfilled. A prompt built from the execution
   prompt or the gated change keeps every fixed sentence in `<stop_and_ask>` and
-  `<persistence>`.
+  `<persistence>`. A grant specific to the task goes in `<boundaries>`, never in
+  `<stop_and_ask>`, and the release-permission line names the target of every "yes".
+- If the checker misreads a legitimate sentence, reword it if that reads as well. Otherwise add
+  it to `AUTHORITY_EXCEPTIONS` in `scripts/check.py` with the reason; an exception that stops
+  matching is an error. Add a regression fixture in `tests/test_regression.py` for any new rule.
 - Examples are illustrative. Do not present output as observed unless the example was actually
   run, and then say where and when.
 

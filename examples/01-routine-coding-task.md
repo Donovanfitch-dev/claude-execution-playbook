@@ -46,6 +46,7 @@ Session settings (applied in the tool)
 Model:            Everyday (Claude Sonnet 5.5)
 Effort:           medium
 Speed:            standard
+Enforcement:      acceptEdits; rules: project settings unchanged; hooks: none; sandbox: off
 Availability:     /model and /effort status at session start, 2026-11-10
 ```
 

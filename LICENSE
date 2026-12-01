@@ -1,9 +1,12 @@
 Claude Execution Playbook
 Copyright (c) 2026 Donovan Fitch
 
-The text of this work (the documents under docs/ and examples/, the README and
-the single-file edition under dist/) is licensed under the Creative Commons
-Attribution 4.0 International License (CC BY 4.0).
+The text of this work is licensed under the Creative Commons Attribution 4.0
+International License (CC BY 4.0). The text is: the documents under docs/ and
+examples/; README.md, CHANGELOG.md, CONTRIBUTING.md and RELEASING.md; the
+reference copies generated from docs/ into skill/execution-brief/
+(model-data.md and quick-reference.md); and the Reference and Examples parts of
+the single-file edition under dist/.
 
 You are free to share (copy and redistribute the material in any medium or
 format) and adapt (remix, transform, and build upon the material) for any
@@ -13,10 +16,12 @@ link to the license, and indicate if changes were made.
 The full license text is available at:
 https://creativecommons.org/licenses/by/4.0/legalcode
 
-The prompt templates, the skill and the scripts (templates/, skill/, scripts/,
-tests/ and .github/) are licensed separately under MIT No Attribution. See
-LICENSE-TEMPLATES. You may copy a template into your own prompts without
-attribution.
+The prompt templates, the skill and the tooling are licensed separately under
+MIT No Attribution. See LICENSE-TEMPLATES for the list of files. You may copy a
+template into your own prompts without attribution.
+
+LICENSE, LICENSE-TEMPLATES and skill/execution-brief/LICENSE.md are license
+notices and are not themselves licensed under either license.
 
 Short quotations from Anthropic's public documentation are attributed where
 they appear and remain the property of Anthropic. "Claude" and "Anthropic" are
