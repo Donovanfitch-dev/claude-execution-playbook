@@ -89,6 +89,7 @@ PARTS: list[tuple[str, list[str]]] = [
 SKILL_DIR = "skill/execution-brief"
 CC_BY = "CC BY 4.0"
 MIT0 = "MIT No Attribution"
+CC_BY_URL = "https://creativecommons.org/licenses/by/4.0/legalcode"
 SKILL_LICENSE = f"{SKILL_DIR}/LICENSE.md"
 SKILL_REFS: dict[str, list[str]] = {
     f"{SKILL_DIR}/quick-reference.md": ["docs/quick-reference.md"],
@@ -257,6 +258,9 @@ def build_single_file() -> str:
         "- Licenses: the Reference and Examples parts under CC BY 4.0; the Templates part under",
         "  MIT No Attribution. Quotations from Anthropic's documentation are attributed where they",
         "  appear and are not covered by either license.",
+        f"- Attribution for the CC BY 4.0 parts: \"{TITLE}\" by {AUTHOR},",
+        f"  <{REPO_URL}>, licensed under CC BY 4.0",
+        f"  (<{CC_BY_URL}>). The Templates part needs no attribution.",
         "- Unofficial. Not affiliated with, endorsed by, or certified by Anthropic.",
         f"- Source: <{REPO_URL}>",
         "",

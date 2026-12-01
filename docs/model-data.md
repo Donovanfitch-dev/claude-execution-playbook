@@ -77,15 +77,17 @@ reproduced here. Prices are one input to cost. The cost that matters is per fini
 Source: [fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode).
 
 The page describes fast mode as up to 2.5x higher output tokens per second at premium pricing,
-available on Claude Fable 5.2 and Claude Opus 5.5. It lists one research preview: Claude Opus 5,
-on the Claude API only, by request through an account manager or a waitlist. It is not available
-with the Batch API. In Claude Code, the [fast mode](https://code.claude.com/docs/en/fast-mode)
-page describes the same split.
+available on Claude Fable 5.2, Claude Mythos 5.2 and Claude Opus 5.5. It lists one research
+preview: Claude Opus 5, on the Claude API only, by request through an account manager or a
+waitlist. It is not available with the Batch API. In Claude Code, the
+[fast mode](https://code.claude.com/docs/en/fast-mode) page lists Claude Fable 5.2 and Claude
+Opus 5.5 as available and Claude Opus 5 in research preview; it does not list Claude Mythos 5.2.
 
 | Model | Fast input | Fast output |
 | --- | --- | --- |
 | Claude Opus 5.5 | $8 | $40 |
 | Claude Fable 5.2 | $16 | $80 |
+| Claude Mythos 5.2 | $16 | $80 |
 
 Platform availability differs by model; check the page before relying on it.
 
@@ -134,6 +136,7 @@ Used in [authority and safety](04-authority-and-safety.md#enforcement-in-claude-
 | Rules are evaluated deny, then ask, then allow; deny rules block in every mode, including `bypassPermissions`; allow rules have no effect in `bypassPermissions` | [permissions](https://code.claude.com/docs/en/permissions), [permission modes](https://code.claude.com/docs/en/permission-modes) |
 | A `PreToolUse` hook that exits with code 2 stops the tool call before permission rules are evaluated; a hook's `allow` does not override a matching deny or ask rule | [permissions](https://code.claude.com/docs/en/permissions) |
 | The Bash sandbox is off by default, restricts the files and network hosts of shell commands and their child processes, and does not cover file tools, MCP servers or hooks | [sandboxing](https://code.claude.com/docs/en/sandboxing) |
+| A plugin mod that handles the `tool.check` event answers after `PreToolUse` hooks. With managed settings, a `managed-mcp.json` file or a Team or Enterprise `/login`, a built-in guard keeps deny rules, ask rules and hook blocks in force when a mod that is not the organization's approves a call; without any of these, the mod can approve a call that a hook blocked and some calls that a deny rule refuses. Permission rules do not stop a tool call a mod makes itself | [permissions](https://code.claude.com/docs/en/permissions) |
 | In managed settings, `permissions.disableAutoMode` and `permissions.disableBypassPermissionsMode` turn off auto mode and `bypassPermissions` for an organization | [permission modes](https://code.claude.com/docs/en/permission-modes) |
 
 ## Notes from the vendor's prompting guides

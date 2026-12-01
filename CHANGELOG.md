@@ -6,6 +6,46 @@ All notable changes to this project are recorded here. The format follows
 of a template field or a tier, a minor version adds guidance or templates, and a patch version
 corrects text or refreshes the model data.
 
+## [1.1.1] - 2026-12-01
+
+Maintenance. Corrections to the checker, the documentation and the single-file edition; no
+template field, tier or piece of guidance changes meaning.
+
+### Fixed
+
+- Checker: only the generated release output in `dist/release/` is skipped. A directory named
+  `release` anywhere else is checked like the rest of the repository.
+- Checker: the distributed copies are checked themselves, not only their sources. The single-file
+  edition and the skill's templates must keep every prompt with an authority block, every safety
+  clause and the fixed persistence text, so a build change that drops a clause fails.
+  `python3 scripts/check.py --release DIR` checks built release assets the same way, and CI runs
+  it on every push.
+- Checker: a reviewed exception now covers one whole sentence and one rule. Words added to that
+  sentence, the same words in another sentence, and every other rule are still checked.
+- Checker: representative rewordings and gaps that the earlier rules missed are now detected:
+  encouragement in place of a grant word, a statement that no approval is needed, other
+  phrasings of a forced push and of using a credential found in the environment, an instruction
+  to set the stop conditions aside, a pause trigger that goes on to grant something, the words
+  "every" and "prod" in permission fields, a run card and prompt that name different targets for
+  the same step, a production release on the run card without a gate in the prompt, a block
+  outside the prompt that asks for a step the run card does not grant, and prose that tells the
+  reader to pass an enforcement-bypass flag. These remain static checks of wording: a determined
+  rewording can still pass, and they do not prove a prompt safe.
+- Model data: fast mode is also available on Claude Mythos 5.2, per the platform page; the
+  Claude Code page lists Claude Fable 5.2 and Claude Opus 5.5 (re-read 2026-12-01).
+- Enforcement in Claude Code: plugin mods, and where their approvals stand against hooks and
+  permission rules (permissions page, re-read 2026-12-01).
+- README: "every fenced block" excludes mermaid diagrams, and only `dist/release/` is left out
+  of the text-file checks.
+- Single-file edition: the preamble now carries the attribution line, with the author, the source
+  and the CC BY 4.0 license URL, so a standalone copy carries them.
+
+### Tests
+
+- 15 new weakening fixtures and 2 new legitimate-change fixtures (41 weakenings that must fail
+  and 9 legitimate changes that must pass in all), a release-asset test, and unit tests for
+  exceptions, cancelled restrictions and the release-output exclusion.
+
 ## [1.1.0] - 2026-12-01
 
 Execution behaviour: how much one brief carries, how freely a session may restructure code, what

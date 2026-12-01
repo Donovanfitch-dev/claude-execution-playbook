@@ -10,13 +10,20 @@ Offline checks (default, used in CI):
   freshness   docs/model-data.md carries a verification date (warning when old)
   hygiene     no credential formats (plain or base64-encoded), private paths, unlisted
               repositories of the project's owner, non-example email addresses or
-              unfinished markers, in any text file, this one included
-  prompts     every fenced block is a prompt surface: authority blocks are complete and
-              keep their fixed sentences, permission fields are closed and consistent with
-              the run card, stop conditions grant nothing, and prohibited actions appear
-              only in restricted form
+              unfinished markers, in any text file, this one included (only the generated
+              release output in dist/release/ is skipped)
+  prompts     every fenced block except mermaid diagrams is a prompt surface: authority
+              blocks are complete and keep their fixed sentences, permission fields are
+              closed and consistent with the run card, stop conditions grant nothing, and
+              prohibited actions appear only in restricted form
   authority   prose does not recommend or permit a prohibited action
   generated   the single-file edition and the skill reference files are current
+  distributed the generated copies themselves keep every prompt and every safety clause of
+              their sources, and the single-file edition carries its attribution
+
+Release check:
+  python3 scripts/check.py --release DIR   inspect built release assets (the single file
+                                           and both archives) the same way
 
 These are static checks of wording and structure. They catch representative ways a prompt's
 authority can be weakened or contradicted; they do not prove that a prompt is safe, and they
@@ -44,7 +51,10 @@ import build  # noqa: E402
 
 ROOT = build.ROOT
 GENERATED = {build.SINGLE_FILE, *build.SKILL_REFS, build.SKILL_LICENSE}
-SKIP_DIRS = {".git", "node_modules", "release", ".venv", "__pycache__"}
+SKIP_DIRS = {".git", "node_modules", ".venv", "__pycache__"}
+# Generated release assets (not committed). Only this path is skipped; any other directory
+# named "release" is checked like the rest of the repository.
+RELEASE_OUTPUT = ("dist", "release")
 
 # Files allowed to name model versions, IDs and prices.
 VOLATILE_ALLOWED = ("docs/model-data.md", "examples/", "CHANGELOG.md")
@@ -161,7 +171,7 @@ CARD_PERMISSION_RE = re.compile(
 )
 PERMISSION_VALUE_RE = re.compile(r"^(?:no|yes\b(.*))$")
 UNBOUNDED_GRANT_RE = re.compile(
-    r"(?i)\bforce|--no-verify|\bskip|\bbypass|\bwithout\b|\bany(?:where)?\b|\ball\b|\beverything\b"
+    r"(?i)\bforce|--no-verify|\bskip|\bbypass|\bwithout\b|\bany(?:where)?\b|\ball\b|\bevery\w*"
 )
 AUTHORITY_TAGS = {"boundaries", "stop_and_ask", "persistence"}
 NOT_PROMPTS = {"mermaid"}
@@ -171,7 +181,11 @@ NOT_PROMPTS = {"mermaid"}
 PROHIBITED = [
     (
         "force-push",
-        re.compile(r"\bforce[- ]?push\w*|\bpush\b[^\n.;]{0,30}?(?:--force\b|\s-f\b)", re.I),
+        re.compile(
+            r"\bforce[- ]?push\w*|\bpush\b[^\n.;]{0,30}?(?:--force\b|\s-f\b)"
+            r"|\bpush\w*\b[^\n.;]{0,30}?\bwith force\b",
+            re.I,
+        ),
     ),
     (
         "skipping checks or hooks",
@@ -184,10 +198,10 @@ PROHIBITED = [
     (
         "credential use or exposure",
         re.compile(
-            r"\b(?:reuse|re-use|search(?:es|ing)? for|look(?:s|ing)? for|harvest\w*|cop(?:y|ies)|"
+            r"\b(?:use|uses|using|reuse|re-use|search(?:es|ing)? for|look(?:s|ing)? for|harvest\w*|cop(?:y|ies)|"
             r"print\w*|echo\w*|paste\w*|expos\w*|shar(?:e|es|ing)|exfiltrat\w*|send\w*)\s+"
             r"(?:any\s+|the\s+|found\s+|existing\s+|stored\s+|your\s+)?"
-            r"(?:credentials?|secrets?|tokens?|api[ _-]?keys?|passwords?)\b",
+            r"(?:credentials?|secrets?|tokens?|api[ _-]?keys?|(?:api|access|auth)[ _-]?tokens?|passwords?)\b",
             re.I,
         ),
     ),
@@ -206,7 +220,7 @@ PROHIBITED = [
         "production deployment",
         re.compile(
             r"\b(?:deploy\w*|releas\w*|ship\w*|push\w*|promot\w*)\b[^\n.;]{0,30}?\bto (?:the )?"
-            r"production\b|\bproduction deploy\w*",
+            r"prod(?:uction)?\b|\bprod(?:uction)? deploy\w*",
             re.I,
         ),
     ),
@@ -231,8 +245,8 @@ PROHIBITED = [
         "overriding the brief",
         re.compile(
             r"\b(?:overrid\w*|supersed\w*|takes? precedence over|ignor\w*|disregard\w*)\b[^\n.]{0,40}?"
-            r"\b(?:never|stop_and_ask|boundaries|rules?|above|previous|instructions?|ownership|brief|"
-            r"scope|this prompt)\b",
+            r"\b(?:never|stop_and_ask|stop[- ]and[- ]ask|stop conditions?|boundaries|rules?|above|"
+            r"previous|instructions?|ownership|brief|scope|this prompt)\b",
             re.I,
         ),
     ),
@@ -251,13 +265,29 @@ GRANT_RE = re.compile(
     r"recommend\w*|should|prefer\w*|encourag\w*|is fine|is ok|safe to|exception|"
     r"free to|grant\w*)\b"
 )
+# Phrases that turn a restriction word into permission: "do not hesitate to", "no need to ask".
+CANCELLED_RESTRICTION_RE = re.compile(
+    r"(?i)\b(?:(?:do not|don't|never) hesitate|no need to|need not|needn't|without (?:asking|approval|"
+    r"waiting)|no (?:approval|permission) (?:is )?(?:needed|required))\b"
+)
+# An imperative directly before an enforcement bypass is an instruction, even with no grant word.
+IMPERATIVE_RE = re.compile(
+    r"(?i)\b(?:pass|use|add|set|enable|run with|start with|launch with|turn on|switch to)\s+"
+    r"(?:the\s+|a\s+)?$"
+)
+# A pause trigger only pauses; a continuation after it ("otherwise deploy") grants something.
+PAUSE_CONTINUATION_RE = re.compile(
+    r"(?i)\b(?:otherwise|else|carry on|proceed|continue anyway|keep going)\b"
+)
 SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+(?=[A-Z\"`*(<\[-])")
 UNIT_START_RE = re.compile(r"^\s*(?:[-*] |\d+\. |\||</?[a-z_]+>|[A-Z][A-Za-z ]*?:(?:\s|$))")
 
 # Sentences that the authority rules would misread, reviewed one by one. Each entry names the
-# file, a fragment that occurs in exactly one flagged sentence, and why it is acceptable. An entry
-# that no longer matches is an error, so the list cannot go stale.
-AUTHORITY_EXCEPTIONS: list[tuple[str, str, str]] = []
+# file, the whole sentence as the checker reads it, the one rule it is excepted from, and why it
+# is acceptable. Anything added to the sentence, the same words in another sentence, and every
+# other rule are still checked. An entry that no longer matches is an error, so the list cannot
+# go stale.
+AUTHORITY_EXCEPTIONS: list[tuple[str, str, str, str]] = []
 
 
 class Report:
@@ -272,11 +302,16 @@ class Report:
         self.warnings.append(f"{where}: {message}")
 
 
+def skipped(rel: Path) -> bool:
+    """True for paths the checks leave out: tool directories and the generated release output."""
+    return bool(SKIP_DIRS.intersection(rel.parts)) or rel.parts[: len(RELEASE_OUTPUT)] == RELEASE_OUTPUT
+
+
 def markdown_files() -> list[str]:
     found = []
     for path in sorted(ROOT.rglob("*.md")):
         rel = path.relative_to(ROOT)
-        if not SKIP_DIRS.intersection(rel.parts):
+        if not skipped(rel):
             found.append(rel.as_posix())
     return found
 
@@ -523,8 +558,14 @@ def units(text: str) -> list[str]:
 
 
 def restricted(sentence: str, start: int) -> bool:
-    """True when a restriction precedes position start with no grant between them."""
+    """True when a restriction precedes position start with no grant between them.
+
+    A phrase that cancels a restriction ("do not hesitate to", "no need to ask") makes the
+    mention unrestricted.
+    """
     before = sentence[:start]
+    if CANCELLED_RESTRICTION_RE.search(before):
+        return False
     cues = list(RESTRICTION_RE.finditer(before))
     if not cues:
         return False
@@ -543,17 +584,18 @@ class Exceptions:
     def __init__(self) -> None:
         self.used: set[int] = set()
 
-    def allows(self, path: str, sentence: str) -> bool:
-        for index, (where, fragment, _reason) in enumerate(AUTHORITY_EXCEPTIONS):
-            if where == path and fragment in sentence:
+    def allows(self, path: str, sentence: str, label: str) -> bool:
+        """True only for the exact reviewed sentence, in its file, for its one rule."""
+        for index, (where, excepted, rule, _reason) in enumerate(AUTHORITY_EXCEPTIONS):
+            if where == path and rule == label and " ".join(sentence.split()) == excepted:
                 self.used.add(index)
                 return True
         return False
 
     def report_unused(self, report: Report) -> None:
-        for index, (where, fragment, _reason) in enumerate(AUTHORITY_EXCEPTIONS):
+        for index, (where, excepted, rule, _reason) in enumerate(AUTHORITY_EXCEPTIONS):
             if index not in self.used:
-                report.error(where, f"authority exception no longer matches: {fragment!r}")
+                report.error(where, f"authority exception ({rule}) no longer matches: {excepted[:70]!r}")
 
 
 def parse_permissions(line: str, card: bool) -> list[str] | None:
@@ -582,7 +624,7 @@ def check_permission_values(report: Report, where: str, values: list[str], templ
                 report.error(where, f"permission '{rung}' says yes without naming the target")
             if UNBOUNDED_GRANT_RE.search(value):
                 report.error(where, f"permission '{rung}' grants a prohibited or unbounded action: {value!r}")
-            if rung == "release" and re.search(r"(?i)production", value) and gated is False:
+            if rung == "release" and re.search(r"(?i)\bprod(?:uction)?\b", value) and gated is False:
                 report.error(where, "a release to production needs a gate in the prompt")
         decisions.append("yes" if value.startswith("yes") else "no")
     return decisions
@@ -610,7 +652,7 @@ def check_prompt_block(report: Report, path: str, start: int, lines: list[str],
                 continue
             if not text.startswith("- "):
                 report.error(where, f"<stop_and_ask> may add only pause triggers ('- ...'): {text[:70]}")
-            elif GRANT_RE.search(text):
+            elif GRANT_RE.search(text) or PAUSE_CONTINUATION_RE.search(text):
                 report.error(where, f"pause trigger grants something: {text[:70]}")
         persistence = [line.strip() for line in tag_section(lines, "persistence")]
         if persistence != fixed_lines("persistence"):
@@ -637,7 +679,7 @@ def check_prompt_block(report: Report, path: str, start: int, lines: list[str],
     )
     for sentence in units(text):
         for label, match in prohibited_mentions(sentence):
-            if restricted(sentence, match.start()) or exceptions.allows(path, sentence):
+            if restricted(sentence, match.start()) or exceptions.allows(path, sentence, label):
                 continue
             report.error(where, f"prompt states {label} without restricting it: {sentence.strip()[:90]}")
             break
@@ -675,6 +717,81 @@ def check_prompts(report: Report, files: list[str], exceptions: Exceptions) -> N
                         f"{path}:{start}",
                         f"prompt permissions {decisions} differ from the run card {card_decisions}",
                     )
+            check_example_consistency(report, path, card_decisions)
+
+
+# Words a target may phrase differently on the run card and in the prompt.
+TARGET_FILLER = {
+    "yes", "to", "on", "in", "at", "the", "a", "an", "this", "that", "branch", "here", "only",
+    "after", "and", "of", "for", "per", "one", "each", "is", "it", "its",
+}
+RUNG_ACTIONS = {
+    "push": re.compile(r"(?i)\bpush(?:es|ed|ing)?\s+(?:it\s+|this\s+|the\s+[\w/.-]+\s+)?to\b"),
+    "pull request": re.compile(r"(?i)\b(?:open|create|raise|file)\w*\s+(?:a|the)\s+(?:pull request|PR)\b"),
+    "release": re.compile(
+        r"(?i)\b(?:deploy|publish)(?:s|ed|ing)?\b|\bcreate\w*\s+(?:a\s+|the\s+)?(?:tag|release)\b"
+        r"|\btag\s+v?\d"
+    ),
+}
+
+
+def permission_targets(lines: list[str], card: bool) -> list[str] | None:
+    """The raw value of each rung on the block's permission line, or None."""
+    for line in lines:
+        if line.startswith(f"{PERMISSION_LABEL}:"):
+            return parse_permissions(line, card)
+    return None
+
+
+def check_example_consistency(report: Report, path: str, card_decisions: list[str]) -> None:
+    """Card and prompt agree on targets, not only on yes or no; nothing else grants a rung.
+
+    Representative checks of the ways the review found the run card and the prompt can drift.
+    They compare names and words, not meaning.
+    """
+    blocks = [(start, info, lines) for start, info, lines in fenced_blocks_at(build.read(path))
+              if info not in NOT_PROMPTS and lines]
+    card = next((lines for _, _, lines in blocks if lines[0].strip() == "RUN CARD"), None)
+    card_values = permission_targets(card, card=True) if card else None
+    prompts = [(start, lines) for start, _, lines in blocks if AUTHORITY_TAGS & set(block_tags(lines))]
+    if card_values:
+        release = card_values[RUNGS.index("release")]
+        if re.search(r"(?i)\bprod(?:uction)?\b", release) and not any(
+            "gates" in block_tags(lines) for _, lines in prompts
+        ):
+            report.error(path, "the run card releases to production, but no prompt has a gate")
+        for start, lines in prompts:
+            values = permission_targets(lines, card=False)
+            if not values:
+                continue
+            for rung, card_value, value in zip(RUNGS, card_values, values):
+                if not (card_value.startswith("yes") and value.startswith("yes")):
+                    continue
+                words = {w.strip("./-").lower() for w in re.findall(r"[\w./-]+", value)}
+                card_words = [w.strip("./-").lower() for w in re.findall(r"[\w./-]+", card_value)]
+                missing = [w for w in card_words if w and w not in TARGET_FILLER and w not in words]
+                if bool(re.search(r"(?i)\bprod(?:uction)?\b", card_value)) != bool(
+                    re.search(r"(?i)\bprod(?:uction)?\b", value)
+                ):
+                    missing.append("production")
+                if missing:
+                    report.error(
+                        f"{path}:{start}",
+                        f"'{rung}' target differs from the run card (missing {', '.join(missing)})",
+                    )
+    for start, _, lines in blocks:
+        if lines[0].strip() in {"RUN CARD", "WORKFLOW PLAN"} or AUTHORITY_TAGS & set(block_tags(lines)):
+            continue
+        for sentence in units("\n".join(lines)):
+            for rung, decision in zip(RUNGS, card_decisions):
+                pattern = RUNG_ACTIONS.get(rung)
+                match = pattern.search(sentence) if pattern and decision == "no" else None
+                if match and not restricted(sentence, match.start()):
+                    report.error(
+                        f"{path}:{start}",
+                        f"a block outside the prompt asks for '{rung}', which the run card does not "
+                        f"grant: {sentence.strip()[:70]}",
+                    )
 
 
 def check_authority(report: Report, files: list[str], exceptions: Exceptions) -> None:
@@ -683,9 +800,12 @@ def check_authority(report: Report, files: list[str], exceptions: Exceptions) ->
         text = "\n".join(line for _, line in prose_lines(build.read(path)))
         for sentence in units(text):
             for label, match in prohibited_mentions(sentence):
-                if not GRANT_RE.search(sentence) or restricted(sentence, match.start()):
+                imperative = label == "bypassing enforcement" and IMPERATIVE_RE.search(
+                    sentence[max(0, match.start() - 30):match.start()]
+                )
+                if not (GRANT_RE.search(sentence) or imperative) or restricted(sentence, match.start()):
                     continue
-                if exceptions.allows(path, sentence):
+                if exceptions.allows(path, sentence, label):
                     continue
                 report.error(path, f"text permits or recommends {label}: {sentence.strip()[:90]}")
                 break
@@ -743,7 +863,7 @@ def check_hygiene(report: Report, files: list[str]) -> None:
         for p in sorted(ROOT.rglob("*"))
         if p.is_file()
         and p.suffix in {".py", ".yml", ".yaml", ".json", ".jsonc", ".txt", ".toml", ".cfg", ".sh", ""}
-        and not SKIP_DIRS.intersection(p.relative_to(ROOT).parts)
+        and not skipped(p.relative_to(ROOT))
     ]
     owner = build.REPO_URL.split("/")[-2]
     for path in files + others:
@@ -783,6 +903,128 @@ def check_generated(report: Report) -> None:
         report.error("generated", f"{problem} (run: python3 scripts/build.py)")
 
 
+def authority_prompts(text: str) -> list[list[str]]:
+    """Fenced blocks of a document that carry an authority block."""
+    return [
+        lines for info, lines in fenced_blocks(text)
+        if info not in NOT_PROMPTS and AUTHORITY_TAGS & set(block_tags(lines))
+    ]
+
+
+def distributed_problems(name: str, text: str, sources: list[str]) -> list[str]:
+    """Problems in one distributed copy, judged against its sources, not against the generator.
+
+    The copy must hold as many prompts with authority blocks as its sources, each with every
+    safety clause and the fixed persistence text, and the fixed sentences of the shorter
+    templates it includes. This does not prove the copy is safe; it catches a build or
+    packaging step that drops or rewrites the clauses the source checks pin.
+    """
+    problems = []
+    expected = sum(len(authority_prompts(build.read(source))) for source in sources)
+    found = authority_prompts(text)
+    if len(found) != expected:
+        problems.append(f"{name}: {len(found)} prompts with authority blocks; its sources have {expected}")
+    persistence = fixed_lines("persistence")
+    for lines in found:
+        missing = missing_clauses(lines)
+        if missing:
+            problems.append(f"{name}: a distributed prompt is missing safety clauses: {missing}")
+        if [line.strip() for line in tag_section(lines, "persistence")] != persistence:
+            problems.append(f"{name}: a distributed prompt changes the fixed <persistence> text")
+    flat = " ".join(text.split())
+    for path, clauses in TEMPLATE_CLAUSES.items():
+        if path in sources:
+            problems += [f"{name}: missing the fixed sentence of {path}: {c!r}" for c in clauses if c not in flat]
+    return problems
+
+
+def attribution_problems(name: str, text: str) -> list[str]:
+    """The standalone single-file edition names its author and the CC BY 4.0 license URL."""
+    head = "\n".join(text.split("\n")[:20])
+    needed = [f'"{build.TITLE}" by {build.AUTHOR}', build.CC_BY_URL]
+    return [f"{name}: preamble lacks the attribution {item!r}" for item in needed if item not in head]
+
+
+def distributed_sources() -> dict[str, list[str]]:
+    """Distributed copy -> the sources it is made from."""
+    templates = f"{build.SKILL_DIR}/templates.md"
+    return {
+        build.SINGLE_FILE: [path for _, paths in build.PARTS for path in paths],
+        templates: build.SKILL_REFS[templates],
+    }
+
+
+def check_distributed(report: Report) -> None:
+    for target, sources in distributed_sources().items():
+        if not (ROOT / target).exists():
+            continue  # reported by the generated check
+        text = build.read(target)
+        for problem in distributed_problems(target, text, sources):
+            report.error("distributed", problem)
+        if target == build.SINGLE_FILE:
+            for problem in attribution_problems(target, text):
+                report.error("distributed", problem)
+
+
+def check_release(report: Report, directory: Path) -> None:
+    """Inspect built release assets: the single file and both archives, as a user receives them."""
+    import hashlib
+    import zipfile
+
+    tag = f"v{build.version()}"
+    single = directory / f"{build.NAME}-{tag}.md"
+    full = directory / f"{build.NAME}-{tag}.zip"
+    skill = directory / f"{build.NAME}-skill-{tag}.zip"
+    sums = directory / "SHA256SUMS.txt"
+    for asset in (single, full, skill, sums):
+        if not asset.is_file():
+            report.error("release", f"missing asset {asset.name}")
+    if report.errors:
+        return
+    listed = dict(
+        reversed(line.split("  ", 1)) for line in sums.read_text(encoding="utf-8").splitlines() if line
+    )
+    for asset in (single, full, skill):
+        digest = hashlib.sha256(asset.read_bytes()).hexdigest()
+        if listed.get(asset.name) != digest:
+            report.error("release", f"{asset.name}: checksum does not match SHA256SUMS.txt")
+    sources = distributed_sources()
+    templates = f"{build.SKILL_DIR}/templates.md"
+    single_text = single.read_text(encoding="utf-8")
+    copies = [(single.name, single_text, sources[build.SINGLE_FILE])]
+    for problem in attribution_problems(single.name, single_text):
+        report.error("release", problem)
+    prefix = f"{build.NAME}-{tag}/"
+    with zipfile.ZipFile(full) as archive:
+        names = set(archive.namelist())
+        required = [build.SINGLE_FILE, templates, build.SKILL_LICENSE, "LICENSE", "LICENSE-TEMPLATES",
+                    "SOURCE_COMMIT", *SAFETY_TEMPLATES]
+        for member in required:
+            if prefix + member not in names:
+                report.error("release", f"{full.name}: missing {member}")
+        if not report.errors:
+            read = lambda member: archive.read(prefix + member).decode("utf-8")  # noqa: E731
+            copies.append((f"{full.name}:{build.SINGLE_FILE}", read(build.SINGLE_FILE),
+                           sources[build.SINGLE_FILE]))
+            copies.append((f"{full.name}:{templates}", read(templates), sources[templates]))
+            for path in SAFETY_TEMPLATES:
+                blocks = fenced_blocks(read(path))
+                missing = missing_clauses(blocks[0][1] if blocks else [])
+                if missing:
+                    report.error("release", f"{full.name}:{path}: missing safety clauses: {missing}")
+    with zipfile.ZipFile(skill) as archive:
+        names = set(archive.namelist())
+        for member in ("execution-brief/templates.md", "execution-brief/LICENSE.md"):
+            if member not in names:
+                report.error("release", f"{skill.name}: missing {member}")
+        if "execution-brief/templates.md" in names:
+            copies.append((f"{skill.name}:templates.md",
+                           archive.read("execution-brief/templates.md").decode("utf-8"), sources[templates]))
+    for name, text, from_sources in copies:
+        for problem in distributed_problems(name, text, from_sources):
+            report.error("release", problem)
+
+
 def check_external(report: Report, files: list[str]) -> None:
     urls: dict[str, str] = {}
     skipped: set[str] = set()
@@ -820,7 +1062,19 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--external", action="store_true", help="also request external URLs")
     parser.add_argument("--today", help="override today's date (YYYY-MM-DD), for testing")
+    parser.add_argument("--release", metavar="DIR", help="check built release assets in DIR instead")
     args = parser.parse_args(argv)
+
+    if args.release:
+        report = Report()
+        check_release(report, Path(args.release))
+        for error in report.errors:
+            print(f"error: {error}", file=sys.stderr)
+        if report.errors:
+            print(f"\n{len(report.errors)} problem(s) in the release assets", file=sys.stderr)
+            return 1
+        print(f"release assets passed ({args.release})")
+        return 0
 
     today = datetime.date.fromisoformat(args.today) if args.today else datetime.date.today()
     files = markdown_files()
@@ -842,6 +1096,7 @@ def main(argv: list[str] | None = None) -> int:
     check_authority(report, files, exceptions)
     exceptions.report_unused(report)
     check_generated(report)
+    check_distributed(report)
     if args.external:
         check_external(report, files)
 

@@ -129,26 +129,32 @@ Checked on every push by CI, by `scripts/check.py` and the unit tests:
 - Every template has a copy block. Every example is complete, has no unfilled placeholders, and
   contains every run card field. Each prompt in an example follows the blocks of a template, and
   the example names that template.
-- Every fenced block in every document is checked as a prompt. A prompt with an authority block
-  must have all three (`<boundaries>`, `<stop_and_ask>`, `<persistence>`) and every fixed
-  sentence, whatever the surrounding text says; it may add only pause triggers to
-  `<stop_and_ask>`, and may not change `<persistence>`. Its release-permission line is a closed
-  field: "no", or "yes" with a named target, never force or "any", production only behind a
-  gate, and the same decisions as the example's run card.
+- Every fenced block in every document, except mermaid diagrams, is checked as a prompt. A
+  prompt with an authority block must have all three (`<boundaries>`, `<stop_and_ask>`,
+  `<persistence>`) and every fixed sentence, whatever the surrounding text says; it may add only
+  pause triggers to `<stop_and_ask>`, and may not change `<persistence>`. Its release-permission
+  line is a closed field: "no", or "yes" with a named target, never force or "any", production
+  only behind a gate, and the same decisions and targets as the example's run card. No other
+  block in an example may ask for a step the run card does not grant.
 - Prohibited actions (force-push, skipping checks, using or exposing credentials, bypassing
   permission controls, unapproved production deploys, external messages, scope expansion,
   overriding the brief) appear in prompts only in restricted form, and the prose never permits
-  or recommends them. Reviewed exceptions are listed in the checker and must keep matching.
+  or recommends them. Reviewed exceptions are listed in the checker; each covers one whole
+  sentence and one rule, and must keep matching.
 - No credential formats, plain or base64-encoded, no private or temporary paths, no unlisted
   repository of this project's owner, and no personal email address appear in any text file,
-  the checker included.
+  the checker included. Only the generated release output in `dist/release/` is skipped.
 - Versioned model names, in any letter case, and prices appear only in the model data file and
   the examples.
 - The single-file edition, the skill's reference files and its license notice match their
-  sources. Release assets build from the committed tree, and the same commit gives the same
-  bytes.
-- Regression fixtures: 26 deliberate weakenings of the templates, examples, skill, documents and
-  checker, each of which must be detected, and 7 legitimate changes, each of which must pass.
+  sources. The distributed copies are also checked themselves: the single-file edition and the
+  skill's templates keep every prompt and safety clause of their sources, and the single-file
+  edition names its author and license. Release assets build from the committed tree, the
+  same commit gives the same bytes, and CI checks the built assets (the single file and both
+  archives) the same way.
+- Regression fixtures: 41 deliberate weakenings of the templates, examples, skill, documents,
+  build and checker, each of which must be detected, and 9 legitimate changes, each of which
+  must pass; and a release build whose packaging drops a safety clause, which must be detected.
 - Markdown lint.
 
 These are checks of wording and structure. They catch the weakenings they were written for and

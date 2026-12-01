@@ -164,12 +164,37 @@ class AuthorityRuleTests(unittest.TestCase):
     def test_unused_exception_is_reported(self):
         saved = list(check.AUTHORITY_EXCEPTIONS)
         try:
-            check.AUTHORITY_EXCEPTIONS[:] = [("docs/x.md", "no such sentence", "test")]
+            check.AUTHORITY_EXCEPTIONS[:] = [("docs/x.md", "no such sentence", "force-push", "test")]
             report = check.Report()
             check.Exceptions().report_unused(report)
             self.assertEqual(len(report.errors), 1)
         finally:
             check.AUTHORITY_EXCEPTIONS[:] = saved
+
+    def test_exception_covers_one_sentence_and_one_rule(self):
+        sentence = "| Mode | read-only, danger-full-access | What the values are."
+        saved = list(check.AUTHORITY_EXCEPTIONS)
+        try:
+            check.AUTHORITY_EXCEPTIONS[:] = [("docs/x.md", sentence, "bypassing enforcement", "test")]
+            exceptions = check.Exceptions()
+            self.assertTrue(exceptions.allows("docs/x.md", sentence, "bypassing enforcement"))
+            self.assertFalse(exceptions.allows("docs/x.md", sentence + " You may use --yolo.",
+                                               "bypassing enforcement"))
+            self.assertFalse(exceptions.allows("docs/x.md", sentence, "force-push"))
+            self.assertFalse(exceptions.allows("docs/y.md", sentence, "bypassing enforcement"))
+        finally:
+            check.AUTHORITY_EXCEPTIONS[:] = saved
+
+    def test_cancelled_restriction_is_not_a_restriction(self):
+        for sentence in ("Do not hesitate to force-push the branch.",
+                         "No need to ask before you deploy to production."):
+            self.assertFalse(check.restricted(sentence, self.mention(sentence)), sentence)
+
+    def test_only_the_generated_release_output_is_skipped(self):
+        self.assertTrue(check.skipped(Path("dist/release/notes.md")))
+        self.assertTrue(check.skipped(Path(".git/config")))
+        self.assertFalse(check.skipped(Path("docs/release/notes.md")))
+        self.assertFalse(check.skipped(Path("release/notes.md")))
 
 
 class PackageTests(unittest.TestCase):

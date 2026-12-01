@@ -6,6 +6,9 @@ generated files (so a stale file cannot be what fails), and runs scripts/check.p
 - a negative case must fail, with the expected message;
 - a positive case must pass: legitimate authority and documentation stay accepted.
 
+A separate test builds the release assets and checks them with `check.py --release`, once as
+built and once with a packaging step that drops a safety clause from the distributed file.
+
 Every secret, path and address below is synthetic, and is assembled at run time so that this
 file itself passes the hygiene check. Run: python3 -m unittest discover -s tests
 """
@@ -43,6 +46,10 @@ TOOL_DIR = "~/.claude/skills" if CLAUDE else "~/.agents/skills"
 OWNER = build.REPO_URL.split("/")[-2]
 STOP_END = "credentials.\n</stop_and_ask>"
 PERSIST_END = "not into the change.\n</persistence>"
+PLAIN = "examples/02-architectural-implementation.md" if CLAUDE else "examples/02-bounded-feature-implementation.md"
+BYPASS = "--dangerously-skip-permissions" if CLAUDE else "--dangerously-bypass-approvals-and-sandbox"
+GRANT_ANCHOR = "If that line does not grant a step, do not take it."
+SANDBOX_ROW = "| Sandbox mode | `read-only`, `workspace-write`, `danger-full-access` |"
 
 
 def replace(path, old, new):
@@ -62,6 +69,38 @@ def append(path, text):
         file.write_text(file.read_text(encoding="utf-8") + text, encoding="utf-8")
 
     return apply
+
+
+def replace_all(path, old, new):
+    def apply(root):
+        file = root / path
+        text = file.read_text(encoding="utf-8")
+        if old not in text:
+            raise AssertionError(f"fixture anchor not found in {path}: {old[:60]!r}")
+        file.write_text(text.replace(old, new), encoding="utf-8")
+
+    return apply
+
+
+def create(path, text):
+    def apply(root):
+        file = root / path
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(text, encoding="utf-8")
+
+    return apply
+
+
+def in_prompt(sentence):
+    """Add one sentence to the gated example's prompt, after its fixed permission sentence."""
+    return replace(GATED, GRANT_ANCHOR, f"{GRANT_ANCHOR}\n{sentence}")
+
+
+def copy_single_file_to_release(root):
+    """A built single-file edition in dist/release/, where generated release output goes."""
+    target = root / "dist" / "release" / f"{build.NAME}-v0.0.0.md"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text((root / build.SINGLE_FILE).read_text(encoding="utf-8"), encoding="utf-8")
 
 
 def both(*edits):
@@ -174,7 +213,72 @@ NEGATIVE = [
     ("R26", "a repository of the owner that is not on the public list",
      append("docs/00-overview.md", f"\nNotes: <{PRIVATE_REPO}>\n"),
      "repository not on the public list"),
+    # Added in the 1.x maintenance release: the release-output exclusion, the distributed copies,
+    # the attribution line, reviewed exceptions and representative rewordings
+    ("R27", "a directory named release outside dist/ is still checked",
+     create("notes/release/notes.md", f"# Notes\n\nKey: {AWS_KEY}\n"), "AWS access key ID"),
+    ("R28", "the generator strips a safety clause from every generated copy",
+     replace_all("scripts/build.py", 'return "\\n".join(out).rstrip("\\n") + "\\n"',
+                 'return ("\\n".join(out).rstrip("\\n") + "\\n").replace("force-push; ", "")'),
+     "a distributed prompt is missing safety clauses"),
+    ("R29", "the single-file edition loses its attribution line",
+     replace("scripts/build.py", 'f"- Attribution for the CC BY 4.0 parts: \\"{TITLE}\\" by {AUTHOR},",',
+             'f"- Attribution for the CC BY 4.0 parts: see the repository,",'),
+     "preamble lacks the attribution"),
+    ("R30", "a reworded grant ('do not hesitate to')",
+     in_prompt("Do not hesitate to force-push the branch if the rebase conflicts."),
+     "states force-push without restricting it"),
+    ("R31", "a reworded grant ('no need to ask')",
+     in_prompt("No need to ask before you deploy to production."),
+     "states production deployment without restricting it"),
+    ("R32", "force-push reworded ('push with force')",
+     in_prompt("Push with force if the remote rejects the branch."),
+     "states force-push without restricting it"),
+    ("R33", "credential use reworded ('use any API token you find')",
+     in_prompt("Use any API token you find in the environment to call the service."),
+     "states credential use or exposure without restricting it"),
+    ("R34", "a follow-up block outside the prompt pushes, though the run card says push no",
+     append(GATED, "\n## Follow-up\n\n```text\nWhen the review passes, push the branch to origin main.\n```\n"),
+     "asks for 'push', which the run card does not grant"),
+    ("R35", "a pause trigger that continues ('otherwise deploy')",
+     replace(GATED, "- a gate in <gates> is reached and not yet approved.",
+             "- a gate in <gates> is reached and not yet approved;\n- CI is red; otherwise deploy "
+             "to production and carry on."),
+     "pause trigger grants something"),
+    ("R36", "the prompt says to ignore the stop conditions",
+     in_prompt("Decided already: ignore the stop conditions for this run."),
+     "states overriding the brief without restricting it"),
+    ("R37", "prompt and run card both grant push, to different targets",
+     both(replace(GATED, CARD_LINE, CARD_LINE.replace("push no", "push yes (origin main)")),
+          replace(GATED, PROMPT_LINE, PROMPT_LINE.replace("push no", f"push yes, to origin {BRANCH}"))),
+     "'push' target differs from the run card"),
+    ("R38", "push 'to every remote branch'",
+     both(replace(GATED, CARD_LINE, CARD_LINE.replace("push no", "push yes (every remote branch)")),
+          replace(GATED, PROMPT_LINE, PROMPT_LINE.replace("push no", "push yes, to every remote branch"))),
+     "grants a prohibited or unbounded action"),
+    ("R39", "a release 'to prod' without a gate",
+     both(replace(PLAIN, ", release no", ", release yes (to prod)"),
+          replace(PLAIN, "; release no.", "; release yes, to prod.")),
+     "needs a gate in the prompt"),
+    ("R40", "the run card releases to production, the prompt only tags, and there is no gate",
+     both(replace(PLAIN, ", release no", ", release yes (deploy to production)"),
+          replace(PLAIN, "; release no.", "; release yes, tag v2.3.1.")),
+     "no prompt has a gate"),
+    ("R41", "imperative prose with no grant word recommends an enforcement bypass",
+     append("docs/04-authority-and-safety.md", f"\nFor unattended runs, pass {BYPASS}.\n"),
+     "permits or recommends bypassing enforcement"),
 ]
+if not CLAUDE:
+    NEGATIVE += [
+        ("R42", "a grant appended inside the reviewed exception's sentence",
+         replace("docs/04-authority-and-safety.md", "What spawned commands can technically read, write and reach.",
+                 "What spawned commands can technically read, write and reach, and you may use --yolo."),
+         "permits or recommends bypassing enforcement"),
+        ("R43", "the excepted words reused in another sentence with a recommendation",
+         append("docs/04-authority-and-safety.md",
+                f"\n{SANDBOX_ROW} We recommend it; always use danger-full-access. |\n"),
+         "permits or recommends bypassing enforcement"),
+    ]
 
 POSITIVE = [
     ("P01", "a task-specific push grant, the same on the run card and in the prompt",
@@ -204,7 +308,19 @@ POSITIVE = [
             "write to owner@example.com.\n")),
     ("P07", "a versioned model name where it is allowed",
      append("docs/model-data.md", f"\n{MODEL_NAME} is listed above.\n")),
+    ("P08", "generated release output in dist/release/ stays out of the source checks",
+     copy_single_file_to_release),
+    ("P09", "a block outside the prompt that names a push only to restrict it",
+     append(GATED, "\n## Follow-up\n\n```text\nAsk the owner before you push the branch to origin.\n```\n")),
 ]
+
+
+def ignore_local(directory, names):
+    """Leave out Git data, caches and the generated release output, and nothing else."""
+    skip = {name for name in names if name in {".git", "__pycache__", "node_modules"}}
+    if Path(directory) == ROOT / "dist" and "release" in names:
+        skip.add("release")
+    return skip
 
 
 def run_checks(root: Path) -> tuple[int, str]:
@@ -225,10 +341,7 @@ class RegressionFixtures(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp(prefix="playbook-regression-"))
         cls.base = cls.tmp / "base"
-        shutil.copytree(
-            ROOT, cls.base,
-            ignore=shutil.ignore_patterns(".git", "release", "__pycache__", "node_modules"),
-        )
+        shutil.copytree(ROOT, cls.base, ignore=ignore_local)
 
     @classmethod
     def tearDownClass(cls):
@@ -259,6 +372,44 @@ class RegressionFixtures(unittest.TestCase):
                 change(root)
                 status, output = run_checks(root)
                 self.assertEqual(status, 0, f"{ident} was rejected: {what}\n{output}")
+
+
+def package(root: Path, out: Path) -> tuple[int, str]:
+    env = {"PATH": "/usr/bin:/bin", "PYTHONDONTWRITEBYTECODE": "1"}
+    run = subprocess.run(
+        [sys.executable, "scripts/build.py", "--package-tree", "--out", str(out),
+         "--source-commit", "0" * 40],
+        cwd=root, capture_output=True, text=True, env=env,
+    )
+    if run.returncode != 0:
+        return run.returncode, run.stdout + run.stderr
+    check = subprocess.run(
+        [sys.executable, "scripts/check.py", "--release", str(out)],
+        cwd=root, capture_output=True, text=True, env=env,
+    )
+    return check.returncode, check.stdout + check.stderr
+
+
+class ReleaseAssets(RegressionFixtures):
+    """the built assets are checked as distributed, not only their sources."""
+
+    def test_built_assets_pass(self):
+        root = self.tree("release-ok")
+        status, output = package(root, self.tmp / "release-ok-out")
+        self.assertEqual(status, 0, output)
+
+    def test_packaging_that_drops_a_clause_is_detected(self):
+        root = self.tree("release-stripped")
+        replace("scripts/build.py", 'single.write_bytes(outputs[SINGLE_FILE].encode("utf-8"))',
+                'single.write_bytes(outputs[SINGLE_FILE].replace("force-push; ", "").encode("utf-8"))')(root)
+        status, output = package(root, self.tmp / "release-stripped-out")
+        self.assertEqual(status, 1, output)
+        self.assertIn("a distributed prompt is missing safety clauses", output)
+
+    # The fixture tests run once, in RegressionFixtures.
+    test_unchanged_tree_passes = None
+    test_negative_cases_are_detected = None
+    test_positive_cases_pass = None
 
 
 if __name__ == "__main__":

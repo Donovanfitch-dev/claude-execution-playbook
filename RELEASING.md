@@ -40,6 +40,7 @@ checksums and uploads them as a workflow artifact.
    ```bash
    python3 scripts/build.py --package
    (cd dist/release && shasum -a 256 --check SHA256SUMS.txt)
+   python3 scripts/check.py --release dist/release
    ```
 
    Compare `SHA256SUMS.txt` with the one in the CI workflow artifact for the same commit.
