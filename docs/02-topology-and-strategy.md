@@ -28,6 +28,28 @@ the work. "More thorough" is not on that list.
 A model that is better at delegating is not a reason to delegate. Delegation quality is a
 capability; the number of agents a task may use is your decision.
 
+## Workflow compression: mission to verified outcome
+
+Optimize the complete path from intent to verified outcome, not individual tool calls.
+Keep one accountable lead and the smallest coherent mission. Use one authorization and a
+canonical mission record for the objective, exact base, scope, risk and trust boundaries,
+acceptance gates, verification route, bounded correction budget and conditional publication
+terms. State the human decisions and the effects each grant actually covers.
+
+The lead carries out authorized work, runs the repository gates, obtains any required fresh
+independent review, resolves findings within budget and records the final state. Do not make
+the owner manually relay results, reconstruct context or approve routine transitions.
+A verifier receives a bounded brief and returns evidence tied to the candidate; the lead
+reconciles the verdict. Direct execution remains the default. Invoke a separate session or
+automated verifier only when the route is authorized, available and appropriately qualified;
+otherwise use an authorized manual route or stop. Do not equate an automated verdict with
+authenticated evidence or an independent review with permission to release.
+
+Keep the mission record current enough to resume without rerunning completed work or losing
+effect history. Record owner touches and minutes, elapsed time, verification wait, correction
+rounds, handoffs and defects caught. Compare like-for-like missions; do not claim savings from
+an untested route or confuse active execution time with total elapsed time.
+
 ## The independence test
 
 Before delegating anything, answer three questions about each piece of work you would hand off.
@@ -132,14 +154,15 @@ other, and most tasks need neither.
 
 ### Checkpoints: where does the run pause?
 
-A checkpoint is a named point where the session stops, shows evidence, and waits, either for a
-check to pass or for you.
+A verification checkpoint is a named evidence condition: when it passes, the session proceeds
+within its existing authority. An approval boundary is a named decision reserved for the owner;
+the session stops there and asks. Do not turn a passing check into an owner approval by default.
 
 | Use | When |
 | --- | --- |
 | No checkpoints (default) | A mistake would be caught by the final checks and is cheap to undo |
 | Approve the plan first | The approach is open, or you want to see the route before any file changes |
-| Pause at named points | A later step should not happen unless an earlier one worked, such as running a data migration before switching code to use it |
+| Verify at named points | A later step should not happen unless an earlier one worked, such as running a data migration before switching code to use it |
 
 When what follows a pause is one action you want to approve yourself, such as the first change
 to an authorization check, make it a
@@ -152,7 +175,8 @@ telling the model to research and propose changes without making them; edits beg
 approve the plan.
 
 For named points, write them into the prompt as conditions with evidence: "after the migration
-is written, show it applying and rolling back on the test database, then wait". A checkpoint
+is written, show it applying and rolling back on the test database; if both pass, continue
+within the authorized scope". A checkpoint
 without stated evidence is only a pause.
 
 ### Unit of work: is there a list?

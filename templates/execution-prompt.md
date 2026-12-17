@@ -97,6 +97,16 @@ task, and mark anything that is an inference.
 </final_report>
 ```
 
+## Mission compression variation
+
+For consequential work use the run card with the canonical mission record, exact base,
+threat model, independent verification route, correction budget and conditional publication
+terms. Put those fields in the task's scope, proof and authority blocks. Continue after a
+passing evidence gate when the next action is authorized; stop only at the existing
+stop-and-ask triggers or a named owner decision. Do not change the fixed stop-and-ask or
+persistence blocks, or loosen enforcement. Keep the mission record current, and return
+candidate-bound evidence and closeout rather than making the owner relay intermediate results.
+
 ## Variations
 
 - **Investigate or propose mode:** write "nothing" under `May change` and set every permission

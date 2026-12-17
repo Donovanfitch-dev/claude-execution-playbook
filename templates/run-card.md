@@ -33,7 +33,7 @@ If it misses:     {{what to try next, and how many attempts before stopping}}
 Plan (also stated in the prompt)
 Packaging:        master | master, with a surgical gate before {{the exact action}}
 Topology:         single session | subagents ({{count}}: {{purpose of each}}) | workflow ({{stages}})
-Checkpoints:      none | {{where the run pauses, and what evidence it shows}}
+Checkpoints:      none | {{evidence condition, continuation rule or named owner decision}}
 Unit of work:     the whole task | each {{item}}, checked by {{check}}
 
 Session settings (applied in the tool)
@@ -43,6 +43,17 @@ Speed:            standard | fast
 Enforcement:      {{permission mode}}; rules: {{deny and ask rules added for this task | project settings unchanged}}; hooks: {{hooks that enforce part of the brief | none}}; sandbox: {{on | off}}
 Availability:     {{how and when you confirmed these in your environment | assumed}}
 ```
+
+## Mission extension
+
+For consequential or multi-stage work, attach these fields to the existing run card (not a
+second plan). Keep the original fields for routine tasks and existing integrations.
+
+- Canonical mission record and exact base; update candidate identity after each correction.
+- Threat model, trust boundary and effect limits.
+- Evidence checkpoints with automatic continuation within existing authority.
+- Named owner decisions and conditional publication terms.
+- Required independent verification route, candidate binding, fallback and correction budget.
 
 ## Field notes
 

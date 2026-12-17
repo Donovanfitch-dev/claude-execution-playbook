@@ -22,7 +22,7 @@ on the run card.
 | Plan | Default | Move off the default when |
 | --- | --- | --- |
 | **Topology** | Single session | **Subagents**: independent, read-heavy, or fresh-eyes work. **Workflow**: the same operation over many items, or a plan that must be repeatable |
-| **Strategy: checkpoints** | None | **Approve the plan first**: the approach is open. **Named points**: a later step should not happen unless an earlier one worked |
+| **Strategy: checkpoints** | None | **Approve the plan first**: the approach is open. **Evidence gates**: continue when the prior check passes; stop for a named owner decision |
 | **Strategy: unit of work** | The whole task | **One item at a time**: the items are alike, independent, and each has its own check |
 | **Packaging** | Master: one brief carries the task to the final report, whatever its size | **Surgical gate**: one named action that must wait for your specific approval |
 
@@ -33,6 +33,10 @@ Before delegating, the independence test:
 3. Is there one owner for reconciling the results?
 
 Any "no": keep it in one session.
+
+**Mission compression:** one accountable lead, one bounded authorization, one canonical record.
+Evidence gates advance automatically within authority; owner decisions stop the run.
+Independent verification, bounded correction and conditional publication remain distinct.
 
 ## 3. Boundaries (in the prompt)
 
