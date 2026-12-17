@@ -20,6 +20,15 @@ Use the [completion report template](../templates/completion-report.md). Its par
 Lead with the outcome. A reader who stops after the first two lines should still know whether
 the task succeeded.
 
+## Mission continuity and closeout
+
+Use the existing mission record as the system of record for authority, current candidate,
+completed effects, applicable evidence, outstanding decisions and next action. Maintain it as
+work progresses; a resumed lead reconciles it against actual state before acting again.
+Report the final disposition even when blocked or terminated, and preserve evidence rather
+than creating duplicate closeout records. Record owner touches and minutes, elapsed time,
+verification wait, correction rounds and blockers when measurable.
+
 ## Status vocabulary
 
 Use one word, and use it precisely.

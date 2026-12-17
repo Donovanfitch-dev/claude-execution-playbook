@@ -6,6 +6,14 @@ All notable changes to this project are recorded here. The format follows
 of a template field or a tier, a minor version adds guidance or templates, and a patch version
 corrects text or refreshes the model data.
 
+## [Unreleased]
+
+### Added
+
+- Mission-level workflow compression: accountable direct lead, upfront conditional authorization,
+  evidence checkpoints distinct from owner decisions, candidate-bound independent verification,
+  bounded correction, continuity and measurable owner involvement.
+
 ## [1.1.1] - 2026-12-01
 
 Maintenance. Corrections to the checker, the documentation and the single-file edition; no

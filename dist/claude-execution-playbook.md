@@ -393,6 +393,28 @@ the work. "More thorough" is not on that list.
 A model that is better at delegating is not a reason to delegate. Delegation quality is a
 capability; the number of agents a task may use is your decision.
 
+### Workflow compression: mission to verified outcome
+
+Optimize the complete path from intent to verified outcome, not individual tool calls.
+Keep one accountable lead and the smallest coherent mission. Use one authorization and a
+canonical mission record for the objective, exact base, scope, risk and trust boundaries,
+acceptance gates, verification route, bounded correction budget and conditional publication
+terms. State the human decisions and the effects each grant actually covers.
+
+The lead carries out authorized work, runs the repository gates, obtains any required fresh
+independent review, resolves findings within budget and records the final state. Do not make
+the owner manually relay results, reconstruct context or approve routine transitions.
+A verifier receives a bounded brief and returns evidence tied to the candidate; the lead
+reconciles the verdict. Direct execution remains the default. Invoke a separate session or
+automated verifier only when the route is authorized, available and appropriately qualified;
+otherwise use an authorized manual route or stop. Do not equate an automated verdict with
+authenticated evidence or an independent review with permission to release.
+
+Keep the mission record current enough to resume without rerunning completed work or losing
+effect history. Record owner touches and minutes, elapsed time, verification wait, correction
+rounds, handoffs and defects caught. Compare like-for-like missions; do not claim savings from
+an untested route or confuse active execution time with total elapsed time.
+
 ### The independence test
 
 Before delegating anything, answer three questions about each piece of work you would hand off.
@@ -497,14 +519,15 @@ other, and most tasks need neither.
 
 #### Checkpoints: where does the run pause?
 
-A checkpoint is a named point where the session stops, shows evidence, and waits, either for a
-check to pass or for you.
+A verification checkpoint is a named evidence condition: when it passes, the session proceeds
+within its existing authority. An approval boundary is a named decision reserved for the owner;
+the session stops there and asks. Do not turn a passing check into an owner approval by default.
 
 | Use | When |
 | --- | --- |
 | No checkpoints (default) | A mistake would be caught by the final checks and is cheap to undo |
 | Approve the plan first | The approach is open, or you want to see the route before any file changes |
-| Pause at named points | A later step should not happen unless an earlier one worked, such as running a data migration before switching code to use it |
+| Verify at named points | A later step should not happen unless an earlier one worked, such as running a data migration before switching code to use it |
 
 When what follows a pause is one action you want to approve yourself, such as the first change
 to an authorization check, make it a
@@ -517,7 +540,8 @@ telling the model to research and propose changes without making them; edits beg
 approve the plan.
 
 For named points, write them into the prompt as conditions with evidence: "after the migration
-is written, show it applying and rolling back on the test database, then wait". A checkpoint
+is written, show it applying and rolling back on the test database; if both pass, continue
+within the authorized scope". A checkpoint
 without stated evidence is only a pause.
 
 #### Unit of work: is there a list?
@@ -865,6 +889,19 @@ Two rules keep the ladder honest:
   another, and permission given for one task does not carry to the next.
 - **Report the rung you reached.** The final report states the commit, push and release state
   separately from whether the task succeeded. See [completion](#release-and-completion-reporting).
+
+### Mission-level authorization
+
+Consolidate foreseeable permissions at mission initiation: exact effects, target, scope, risk,
+acceptance gates, correction allowance and release terms. A conditional grant can cover several
+named steps upfront; each step still requires its own explicit grant and its stated conditions
+to be satisfied on the exact candidate. Verify every gate before acting. A passed check is
+evidence, not a grant; no implied permission carries across missions, providers or sessions.
+
+Ask within the executing session only for an actual authority gap, scope or risk decision,
+exhausted correction budget, unresolved blocker or release explicitly reserved to the owner.
+Keep safety controls and existing ask-first requirements intact; compression never overrides
+an enforced denial. When the owner answers, resume from the authoritative state.
 
 ### What may proceed without asking
 
@@ -1273,6 +1310,16 @@ report a planned check as run, or a build as proof of behaviour it does not test
 | "The migration is reversible" | Apply, roll back, apply again on a copy of the data |
 | "Nothing else changed" | The diff, limited to the scope; the existing test suite |
 
+### Mission-bound independent verification
+
+When independent review is required, agree on the verification route in the mission record.
+The reviewer must be fresh, suitably isolated, authorized and distinct from the implementer.
+Bind the report to the exact candidate identity, mission and verification context. Record check
+results, findings, unknowns and checks that must run in CI or another environment. A blocked
+check is not a pass. Validate that the evidence still applies before publication; any corrected
+candidate must be reverified. Use only explicitly qualified automation; fall back to the
+authorized manual route when qualification, provenance, isolation or scope cannot be established.
+
 ### Independent review
 
 Self-review catches slips. It rarely catches a wrong assumption, because the reviewer shares it.
@@ -1479,6 +1526,15 @@ Use the [completion report template](#completion-report). Its parts, in order:
 Lead with the outcome. A reader who stops after the first two lines should still know whether
 the task succeeded.
 
+### Mission continuity and closeout
+
+Use the existing mission record as the system of record for authority, current candidate,
+completed effects, applicable evidence, outstanding decisions and next action. Maintain it as
+work progresses; a resumed lead reconciles it against actual state before acting again.
+Report the final disposition even when blocked or terminated, and preserve evidence rather
+than creating duplicate closeout records. Record owner touches and minutes, elapsed time,
+verification wait, correction rounds and blockers when measurable.
+
 ### Status vocabulary
 
 Use one word, and use it precisely.
@@ -1597,7 +1653,7 @@ on the run card.
 | Plan | Default | Move off the default when |
 | --- | --- | --- |
 | **Topology** | Single session | **Subagents**: independent, read-heavy, or fresh-eyes work. **Workflow**: the same operation over many items, or a plan that must be repeatable |
-| **Strategy: checkpoints** | None | **Approve the plan first**: the approach is open. **Named points**: a later step should not happen unless an earlier one worked |
+| **Strategy: checkpoints** | None | **Approve the plan first**: the approach is open. **Evidence gates**: continue when the prior check passes; stop for a named owner decision |
 | **Strategy: unit of work** | The whole task | **One item at a time**: the items are alike, independent, and each has its own check |
 | **Packaging** | Master: one brief carries the task to the final report, whatever its size | **Surgical gate**: one named action that must wait for your specific approval |
 
@@ -1608,6 +1664,10 @@ Before delegating, the independence test:
 3. Is there one owner for reconciling the results?
 
 Any "no": keep it in one session.
+
+**Mission compression:** one accountable lead, one bounded authorization, one canonical record.
+Evidence gates advance automatically within authority; owner decisions stop the run.
+Independent verification, bounded correction and conditional publication remain distinct.
 
 ### 3. Boundaries (in the prompt)
 
@@ -1931,7 +1991,7 @@ If it misses:     {{what to try next, and how many attempts before stopping}}
 Plan (also stated in the prompt)
 Packaging:        master | master, with a surgical gate before {{the exact action}}
 Topology:         single session | subagents ({{count}}: {{purpose of each}}) | workflow ({{stages}})
-Checkpoints:      none | {{where the run pauses, and what evidence it shows}}
+Checkpoints:      none | {{evidence condition, continuation rule or named owner decision}}
 Unit of work:     the whole task | each {{item}}, checked by {{check}}
 
 Session settings (applied in the tool)
@@ -1941,6 +2001,17 @@ Speed:            standard | fast
 Enforcement:      {{permission mode}}; rules: {{deny and ask rules added for this task | project settings unchanged}}; hooks: {{hooks that enforce part of the brief | none}}; sandbox: {{on | off}}
 Availability:     {{how and when you confirmed these in your environment | assumed}}
 ```
+
+### Mission extension
+
+For consequential or multi-stage work, attach these fields to the existing run card (not a
+second plan). Keep the original fields for routine tasks and existing integrations.
+
+- Canonical mission record and exact base; update candidate identity after each correction.
+- Threat model, trust boundary and effect limits.
+- Evidence checkpoints with automatic continuation within existing authority.
+- Named owner decisions and conditional publication terms.
+- Required independent verification route, candidate binding, fallback and correction budget.
 
 ### Field notes
 
@@ -2062,6 +2133,16 @@ Write for someone who has not seen this session. Report only what you ran or rea
 task, and mark anything that is an inference.
 </final_report>
 ```
+
+### Mission compression variation
+
+For consequential work use the run card with the canonical mission record, exact base,
+threat model, independent verification route, correction budget and conditional publication
+terms. Put those fields in the task's scope, proof and authority blocks. Continue after a
+passing evidence gate when the next action is authorized; stop only at the existing
+stop-and-ask triggers or a named owner decision. Do not change the fixed stop-and-ask or
+persistence blocks, or loosen enforcement. Keep the mission record current, and return
+candidate-bound evidence and closeout rather than making the owner relay intermediate results.
 
 ### Variations
 

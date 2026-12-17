@@ -82,6 +82,16 @@ report a planned check as run, or a build as proof of behaviour it does not test
 | "The migration is reversible" | Apply, roll back, apply again on a copy of the data |
 | "Nothing else changed" | The diff, limited to the scope; the existing test suite |
 
+## Mission-bound independent verification
+
+When independent review is required, agree on the verification route in the mission record.
+The reviewer must be fresh, suitably isolated, authorized and distinct from the implementer.
+Bind the report to the exact candidate identity, mission and verification context. Record check
+results, findings, unknowns and checks that must run in CI or another environment. A blocked
+check is not a pass. Validate that the evidence still applies before publication; any corrected
+candidate must be reverified. Use only explicitly qualified automation; fall back to the
+authorized manual route when qualification, provenance, isolation or scope cannot be established.
+
 ## Independent review
 
 Self-review catches slips. It rarely catches a wrong assumption, because the reviewer shares it.
